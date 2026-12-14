@@ -1,5 +1,7 @@
 ![Logo](assets/image.png)
 
+> **Fork alexdev.** Fork modificato di [donetick/frontend](https://github.com/donetick/frontend) 1.2.81 (dicembre 2026) per le chore "tutto il giorno", nel ramo `alexdev`. Le modifiche sono descritte in [thedevale/donetick, docs/FORK-ALEXDEV.md](https://github.com/thedevale/donetick/blob/alexdev/docs/FORK-ALEXDEV.md). Licenza AGPLv3, come l'originale.
+
 ## Donetick Frontend
 
 The Donetick Frontend is Frontend piece for Donetick written in javascript with React
