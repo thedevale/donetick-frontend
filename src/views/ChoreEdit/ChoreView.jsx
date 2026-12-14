@@ -60,6 +60,7 @@ import {
 } from '../../queries/TimeQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries.jsx'
 import { useNotification } from '../../service/NotificationProvider'
+import { getDueDateChipText, isAllDayDue } from '../../utils/ChoreCardHelpers'
 import { ChoreStatus, notInCompletionWindow } from '../../utils/Chores.jsx'
 import {
   choreTimerFields,
@@ -237,7 +238,9 @@ const ChoreView = () => {
           title: t('choreView.schedule'),
           text: `${t('choreView.due')}: ${
             chore.nextDueDate
-              ? moment(chore.nextDueDate).fromNow()
+              ? isAllDayDue(chore.nextDueDate, chore)
+                ? getDueDateChipText(chore.nextDueDate, chore) // fork alexdev: a day, not "in 9 hours"
+                : moment(chore.nextDueDate).fromNow()
               : t('choreView.na')
           }`,
           subtext: `${t('choreView.last')}: ${

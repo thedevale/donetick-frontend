@@ -21,6 +21,19 @@ const allMonths = [
  * @param {Object} chore - The chore object (needed for nextDueDate null check)
  * @returns {string} The formatted due date text
  */
+// fork alexdev: an all-day chore is due on a day, not at a time. The server
+// says so in allDay; the 23:59:59 local stamp covers older data and servers.
+export const isAllDayDue = (nextDueDate, chore) => {
+  if (!nextDueDate) return false
+  if (chore?.allDay === true) return true
+  const dueDate = moment(nextDueDate)
+  return (
+    dueDate.hours() === 23 &&
+    dueDate.minutes() === 59 &&
+    dueDate.seconds() === 59
+  )
+}
+
 export const getDueDateChipText = (
   nextDueDate,
   chore,
@@ -41,11 +54,7 @@ export const getDueDateChipText = (
   }
 
   // if time is 23:59:59, treat as end-of-day (date only, no specific time)
-  if (
-    dueDate.hours() === 23 &&
-    dueDate.minutes() === 59 &&
-    dueDate.seconds() === 59
-  ) {
+  if (isAllDayDue(nextDueDate, chore)) {
     if (diff < 0) {
       // For overdue dates, show calendar format for recent dates (Today/Yesterday);
       // beyond that, use a calendar-day count ("2 days") instead of a weekday name,
