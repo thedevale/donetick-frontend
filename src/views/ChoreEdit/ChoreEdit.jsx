@@ -682,6 +682,9 @@ const ChoreEdit = () => {
       assignees: assignees,
       dueDate: dueDate ? new Date(dueDate).toISOString() : null,
       nextDueDate: dueDate ? new Date(dueDate).toISOString() : null,
+      // fork alexdev: a date without a time is an all-day chore; saying so
+      // keeps a chosen 23:59 from being read as "no time" by the server.
+      allDay: Boolean(dueDate) && !useCustomTime,
       frequencyType: frequencyType,
       frequency: Number(frequency),
       frequencyMetadata: frequencyMetadata,
@@ -982,8 +985,13 @@ const ChoreEdit = () => {
         setDueDateOnly(dateOnly)
         setDueDate(dueDateMoment.format('YYYY-MM-DDTHH:mm:ss'))
 
-        // Check if it's a custom time (not end of day)
-        if (timeOnly !== endOfDayTime) {
+        // Check if it's a custom time (not end of day). fork alexdev: the
+        // server says so in allDay; 23:59 is the fallback for older servers.
+        const isAllDay =
+          typeof data.res.allDay === 'boolean'
+            ? data.res.allDay
+            : timeOnly === endOfDayTime
+        if (!isAllDay) {
           setUseCustomTime(true)
           setDueTime(timeOnly)
         } else {
