@@ -45,6 +45,7 @@ import ProjectView from '../views/Projects/ProjectView'
 import APITokenSettings from '../views/Settings/APITokenSettings'
 import CalendarSettings from '../views/Settings/CalendarSettings'
 import ConnectionSettings from '../views/Settings/ConnectionSettings'
+import GoogleTasksSettings from '../views/Settings/GoogleTasksSettings'
 import HomeSectionsSettings from '../views/Settings/HomeSectionsSettings'
 import IntegrationsSettings from '../views/Settings/IntegrationsSettings'
 import LayoutSettings from '../views/Settings/LayoutSettings'
@@ -144,6 +145,10 @@ const Router = createBrowserRouter([
           {
             path: 'calendar',
             element: <CalendarSettings />,
+          },
+          {
+            path: 'google-tasks',
+            element: <GoogleTasksSettings />,
           },
           {
             path: 'storage',

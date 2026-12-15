@@ -1,5 +1,6 @@
 import {
   AccountCircle,
+  AddTask,
   Api,
   AutoAwesomeMotion,
   CalendarMonth,
@@ -59,6 +60,13 @@ export const SETTINGS_SECTIONS = [
   { id: 'localization', icon: Language, group: 'preferences', isBeta: true },
   { id: 'integrations', icon: Hub, group: 'connections' },
   { id: 'calendar', icon: CalendarMonth, parent: 'integrations' },
+  // fork alexdev: shown only to the users the server offers it to.
+  {
+    id: 'google-tasks',
+    icon: AddTask,
+    parent: 'integrations',
+    requiresGoogleTasks: true,
+  },
   { id: 'notification-integrations', icon: Link, parent: 'integrations' },
   { id: 'apitokens', icon: Api, parent: 'integrations', parentOnly: true },
   { id: 'mcp', icon: SmartToy, parent: 'integrations', parentOnly: true },
@@ -91,9 +99,15 @@ export const SETTINGS_SECTIONS = [
   { id: 'developer', icon: Code, parent: 'advanced' },
 ]
 
-export const getVisibleSettings = ({ isCloud, isNative, isParent }) =>
+export const getVisibleSettings = ({
+  hasGoogleTasks = false,
+  isCloud,
+  isNative,
+  isParent,
+}) =>
   SETTINGS_SECTIONS.filter(
     section =>
+      (!section.requiresGoogleTasks || hasGoogleTasks) &&
       (!section.parentOnly || isParent) &&
       (!section.nativeOnly || isNative) &&
       (!section.selfHostedOnly || isCloud === false),

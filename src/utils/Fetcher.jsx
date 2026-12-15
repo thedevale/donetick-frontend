@@ -1068,6 +1068,36 @@ const DeleteChildUser = childUserId => {
   })
 }
 
+// fork alexdev: Google Tasks. 404 means the integration is not offered to
+// this user.
+const GetGoogleTasksStatus = () =>
+  Fetch(`/integrations/google-tasks`, { method: 'GET', headers: HEADERS() })
+
+const UpdateGoogleTasksSettings = settings =>
+  ActionFetch(`/integrations/google-tasks/settings`, {
+    method: 'PUT',
+    headers: HEADERS(),
+    body: JSON.stringify(settings),
+  })
+
+const ConnectGoogleTasks = () =>
+  ActionFetch(`/integrations/google-tasks/connect`, {
+    method: 'POST',
+    headers: HEADERS(),
+  })
+
+const DisconnectGoogleTasks = () =>
+  ActionFetch(`/integrations/google-tasks`, {
+    method: 'DELETE',
+    headers: HEADERS(),
+  })
+
+const PreviewGoogleTasks = () =>
+  ActionFetch(`/integrations/google-tasks/preview`, {
+    method: 'GET',
+    headers: HEADERS(),
+  })
+
 // Project-related API functions
 const GetProjects = () => {
   return Fetch(`/projects`, {
@@ -1245,6 +1275,7 @@ export {
   CompleteSubTask,
   ConfirmMFA,
   ConnectBridge,
+  ConnectGoogleTasks,
   CreateBackup,
   CreateCalendarURL,
   CreateChildUser,
@@ -1275,6 +1306,7 @@ export {
   DeleteUser,
   DisableMFA,
   DisconnectBridge,
+  DisconnectGoogleTasks,
   GetAllCircleMembers,
   GetAllUsers,
   GetAPITokenScopes,
@@ -1294,6 +1326,7 @@ export {
   GetFilterById,
   GetFilters,
   GetFiltersByUsage,
+  GetGoogleTasksStatus,
   GetLabels,
   GetLongLiveTokens,
   GetMFAStatus,
@@ -1320,6 +1353,7 @@ export {
   MoveProjectSection,
   NudgeChore,
   PauseChore,
+  PreviewGoogleTasks,
   PreviewProjectAccess,
   PutNotificationTarget,
   PutWebhookURL,
@@ -1357,6 +1391,7 @@ export {
   UpdateDeviceActivity,
   UpdateDueDate,
   UpdateFilter,
+  UpdateGoogleTasksSettings,
   UpdateLabel,
   UpdateMemberRole,
   UpdateNotificationPreferences,

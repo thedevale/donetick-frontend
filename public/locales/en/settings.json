@@ -172,6 +172,10 @@
       "connection": {
         "title": "Connection & server",
         "description": "Check whether Donetick can reach its server, and see which server this app uses."
+      },
+      "google-tasks": {
+        "title": "Google Tasks",
+        "description": "Send your tasks to a \"Donetick\" list in Google Tasks, also shown in Google Calendar."
       }
     }
   },
@@ -1317,5 +1321,55 @@
     "webBody": "If you originally subscribed through our website or desktop app, you can cancel your subscription by going to the Account Settings section on our website. using a web browser",
     "webNote": "<b>Important:</b> You must cancel your subscription through the same platform where you originally subscribed. If you subscribed through the iOS App Store or Google Play Store (even if you're now using the web/desktop version), you must cancel through that original platform using the instructions above.",
     "footer": "Your subscription will remain active until the end of your current billing period."
+  },
+  "googleTasks": {
+    "notAvailable": "Google Tasks is not enabled for your account on this server.",
+    "loadError": "Could not read the Google Tasks status. Try again.",
+    "pushNotYet": "For now you can connect the account and see the preview: sending to Google is not active yet and nothing is written to your account.",
+    "accountTitle": "Google account",
+    "accountHint": "Donetick uses a single list, \"{{list}}\", that it creates. It does not read or change your other lists.",
+    "notConfigured": "The server does not have the Google credentials yet ({{detail}}).",
+    "connect": "Connect Google",
+    "disconnect": "Disconnect",
+    "disconnectTitle": "Disconnect Google?",
+    "disconnectMessage": "Donetick revokes the permission and forgets the token. The list and the tasks already on Google stay where they are.",
+    "disconnected": "Google account disconnected.",
+    "revokeFailed": "Disconnected, but Google did not confirm the revocation: remove it at myaccount.google.com/permissions.",
+    "unknownEmail": "Google account",
+    "connectedSince": "Connected since {{date}}",
+    "callbackConnected": "Google account connected.",
+    "callbackError": "Connecting to Google failed ({{reason}}). Try again.",
+    "filtersTitle": "What to send",
+    "filtersHint": "Only active tasks assigned to you; private ones stay out.",
+    "projects": "Projects",
+    "allProjects": "All projects",
+    "projectsHint": "Leave empty to include every project.",
+    "includeUndated": "Include tasks without a date",
+    "includeRecurring": "Include recurring tasks (current occurrence only)",
+    "notesExcerpt": "Add an excerpt of the description to the notes (200 characters)",
+    "horizon": "Horizon",
+    "noHorizon": "None",
+    "days": "days",
+    "horizonInvalid": "A number of days between 1 and 3650, or empty.",
+    "save": "Save",
+    "saved": "Settings saved.",
+    "previewTitle": "Preview",
+    "previewHint": "What would be sent to Google with the saved settings. Writes nothing.",
+    "previewButton": "Show preview",
+    "previewSummary": "{{tasks}} tasks in the \"{{list}}\" list · {{excluded}} tasks left out · {{scanned}} read.",
+    "listUnknown": "Account not connected: whether the list exists is not known yet.",
+    "listSameName": "Your Google already has a \"{{list}}\" list: Donetick does not reuse it, it creates its own.",
+    "noDate": "No date",
+    "recurring": "Recurring",
+    "excludedTitle": "Left out",
+    "onlyProjects": "Only the projects: {{projects}}.",
+    "reasons": {
+      "not_assigned": "Not assigned to you",
+      "private": "Private",
+      "project": "Outside the chosen projects",
+      "undated": "Without a date",
+      "recurring": "Recurring",
+      "horizon": "Beyond the horizon"
+    }
   }
 }

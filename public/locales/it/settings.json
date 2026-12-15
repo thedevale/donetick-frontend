@@ -122,6 +122,10 @@
       "sidepanel": {
         "title": "",
         "description": ""
+      },
+      "google-tasks": {
+        "title": "Google Tasks",
+        "description": "Manda le tue attività in una lista \"Donetick\" su Google Tasks, visibile anche in Google Calendar."
       }
     }
   },
@@ -841,5 +845,55 @@
     "webBody": "Se hai sottoscritto l'abbonamento dal sito web o dall'app desktop, puoi annullarlo dalla sezione Impostazioni account del sito usando un browser web.",
     "webNote": "<b>Importante:</b> devi annullare l'abbonamento tramite la stessa piattaforma usata originariamente. Se hai effettuato l'abbonamento tramite App Store iOS o Google Play Store, anche se ora usi la versione web/desktop, devi annullarlo dalla piattaforma originale seguendo le istruzioni sopra.",
     "footer": "L'abbonamento resterà attivo fino alla fine del periodo di fatturazione corrente."
+  },
+  "googleTasks": {
+    "notAvailable": "Google Tasks non è attivo per il tuo account su questo server.",
+    "loadError": "Impossibile leggere lo stato di Google Tasks. Riprova.",
+    "pushNotYet": "Per ora qui puoi collegare l'account e vedere l'anteprima: l'invio a Google non è ancora attivo e non viene scritto nulla sul tuo account.",
+    "accountTitle": "Account Google",
+    "accountHint": "Donetick userà una sola lista, \"{{list}}\", creata da lui. Non legge né modifica le altre liste.",
+    "notConfigured": "Il server non ha ancora le credenziali di Google ({{detail}}).",
+    "connect": "Collega Google",
+    "disconnect": "Scollega",
+    "disconnectTitle": "Scollegare Google?",
+    "disconnectMessage": "Donetick revoca il permesso e dimentica il token. La lista e i task già su Google restano dove sono.",
+    "disconnected": "Account Google scollegato.",
+    "revokeFailed": "Scollegato, ma Google non ha confermato la revoca: toglila da myaccount.google.com/permissions.",
+    "unknownEmail": "Account Google",
+    "connectedSince": "Collegato dal {{date}}",
+    "callbackConnected": "Account Google collegato.",
+    "callbackError": "Il collegamento con Google non è riuscito ({{reason}}). Riprova.",
+    "filtersTitle": "Cosa mandare",
+    "filtersHint": "Solo le attività attive assegnate a te; quelle private restano fuori.",
+    "projects": "Progetti",
+    "allProjects": "Tutti i progetti",
+    "projectsHint": "Lascia vuoto per includere tutti i progetti.",
+    "includeUndated": "Includi le attività senza data",
+    "includeRecurring": "Includi le attività ricorrenti (solo l'occorrenza corrente)",
+    "notesExcerpt": "Aggiungi nelle note un estratto della descrizione (200 caratteri)",
+    "horizon": "Orizzonte",
+    "noHorizon": "Nessuno",
+    "days": "giorni",
+    "horizonInvalid": "Un numero di giorni tra 1 e 3650, oppure vuoto.",
+    "save": "Salva",
+    "saved": "Impostazioni salvate.",
+    "previewTitle": "Anteprima",
+    "previewHint": "Cosa verrebbe mandato a Google con le impostazioni salvate. Non scrive nulla.",
+    "previewButton": "Mostra anteprima",
+    "previewSummary": "{{tasks}} task nella lista \"{{list}}\" · {{excluded}} attività escluse · {{scanned}} lette.",
+    "listUnknown": "Account non collegato: non so ancora se la lista esiste.",
+    "listSameName": "Sul tuo Google c'è già una lista \"{{list}}\": Donetick non la riusa, ne crea una sua.",
+    "noDate": "Senza data",
+    "recurring": "Ricorrente",
+    "excludedTitle": "Escluse",
+    "onlyProjects": "Solo i progetti: {{projects}}.",
+    "reasons": {
+      "not_assigned": "Non assegnate a te",
+      "private": "Private",
+      "project": "Fuori dai progetti scelti",
+      "undated": "Senza data",
+      "recurring": "Ricorrenti",
+      "horizon": "Oltre l'orizzonte"
+    }
   }
 }
