@@ -1325,7 +1325,6 @@
   "googleTasks": {
     "notAvailable": "Google Tasks is not enabled for your account on this server.",
     "loadError": "Could not read the Google Tasks status. Try again.",
-    "pushNotYet": "For now you can connect the account and see the preview: sending to Google is not active yet and nothing is written to your account.",
     "accountTitle": "Google account",
     "accountHint": "Donetick uses a single list, \"{{list}}\", that it creates. It does not read or change your other lists.",
     "notConfigured": "The server does not have the Google credentials yet ({{detail}}).",
@@ -1370,6 +1369,23 @@
       "undated": "Without a date",
       "recurring": "Recurring",
       "horizon": "Beyond the horizon"
-    }
+    },
+    "pushTitle": "Send to Google",
+    "pushHint": "When on, Donetick creates and updates the tasks in the \"{{list}}\" list within a minute of every change. Completed chores are ticked on Google; archived ones, or ones the filters leave out, are removed.",
+    "pushSwitch": "Send chores to Google Tasks",
+    "pushOnTitle": "Turn sending on?",
+    "pushOnMessage": "The chores that pass the filters will be written to the \"{{list}}\" list of your Google account. If you have not yet, look at the preview first.",
+    "pushOn": "Turn on",
+    "pushEnabled": "Sending is on: chores reach Google within a minute.",
+    "pushDisabled": "Sending is off: nothing changes on Google any more.",
+    "lastSync": "Last successful round: {{date}}",
+    "neverSynced": "No round yet: one starts within a minute.",
+    "syncedCount": "{{count}} open tasks on Google",
+    "lastPush": "The last change reached Google in {{seconds}} s",
+    "syncNow": "Sync now",
+    "syncQueued": "Round started.",
+    "needsReconnect": "Google refused access (permission revoked or expired): sending is stopped until you connect the account again.",
+    "reconnect": "Connect Google again",
+    "connectFirst": "Connect Google to turn sending on."
   }
 }

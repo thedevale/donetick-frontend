@@ -1092,6 +1092,12 @@ const DisconnectGoogleTasks = () =>
     headers: HEADERS(),
   })
 
+const SyncGoogleTasks = () =>
+  ActionFetch(`/integrations/google-tasks/sync`, {
+    method: 'POST',
+    headers: HEADERS(),
+  })
+
 const PreviewGoogleTasks = () =>
   ActionFetch(`/integrations/google-tasks/preview`, {
     method: 'GET',
@@ -1378,6 +1384,7 @@ export {
   signUp,
   SkipChore,
   StartChore,
+  SyncGoogleTasks,
   ToggleFilterPin,
   TrackFilterUsage,
   UnArchiveChore,

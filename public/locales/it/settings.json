@@ -849,7 +849,6 @@
   "googleTasks": {
     "notAvailable": "Google Tasks non è attivo per il tuo account su questo server.",
     "loadError": "Impossibile leggere lo stato di Google Tasks. Riprova.",
-    "pushNotYet": "Per ora qui puoi collegare l'account e vedere l'anteprima: l'invio a Google non è ancora attivo e non viene scritto nulla sul tuo account.",
     "accountTitle": "Account Google",
     "accountHint": "Donetick userà una sola lista, \"{{list}}\", creata da lui. Non legge né modifica le altre liste.",
     "notConfigured": "Il server non ha ancora le credenziali di Google ({{detail}}).",
@@ -894,6 +893,23 @@
       "undated": "Senza data",
       "recurring": "Ricorrenti",
       "horizon": "Oltre l'orizzonte"
-    }
+    },
+    "pushTitle": "Invio a Google",
+    "pushHint": "Quando è acceso, Donetick crea e aggiorna i task nella lista \"{{list}}\" entro un minuto da ogni modifica. Le attività completate vengono spuntate su Google, quelle archiviate o escluse dai filtri vengono tolte.",
+    "pushSwitch": "Invia le attività a Google Tasks",
+    "pushOnTitle": "Accendere l'invio?",
+    "pushOnMessage": "Le attività che passano i filtri verranno scritte nella lista \"{{list}}\" del tuo account Google. Se non l'hai ancora fatto, guarda prima l'anteprima.",
+    "pushOn": "Accendi",
+    "pushEnabled": "Invio acceso: le attività arrivano su Google entro un minuto.",
+    "pushDisabled": "Invio spento: su Google non cambia più nulla.",
+    "lastSync": "Ultimo giro riuscito: {{date}}",
+    "neverSynced": "Nessun giro ancora: parte entro un minuto.",
+    "syncedCount": "{{count}} attività aperte su Google",
+    "lastPush": "L'ultima modifica è arrivata su Google in {{seconds}} s",
+    "syncNow": "Sincronizza ora",
+    "syncQueued": "Giro avviato.",
+    "needsReconnect": "Google ha rifiutato l'accesso (permesso revocato o scaduto): l'invio è fermo finché non ricolleghi l'account.",
+    "reconnect": "Ricollega Google",
+    "connectFirst": "Collega Google per poter accendere l'invio."
   }
 }

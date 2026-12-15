@@ -10,13 +10,13 @@ export const EXCLUSION_REASONS = [
   'horizon',
 ]
 
-// The settings form as the server expects it. The push stays off: it can be
-// turned on only once the preview has been reviewed and the push exists.
+// The settings form as the server expects it. The server refuses enabled
+// without a connected account.
 export const toSettingsPayload = form => {
   const horizon = String(form?.horizonDays ?? '').trim()
   const days = horizon === '' ? null : Number(horizon)
   return {
-    enabled: false,
+    enabled: form?.enabled === true,
     horizonDays: Number.isInteger(days) && days > 0 ? days : null,
     includeRecurring: Boolean(form?.includeRecurring),
     includeUndated: Boolean(form?.includeUndated),
@@ -94,3 +94,7 @@ export const parseCallbackResult = search => {
   const reason = (params.reason || '').replace(/[^a-z_]/g, '')
   return { reason: result === 'error' ? reason || 'unknown' : null, result }
 }
+
+// "1.2" seconds from the server's milliseconds, or null.
+export const formatPushSeconds = ms =>
+  Number.isFinite(ms) && ms >= 0 ? (ms / 1000).toFixed(1) : null

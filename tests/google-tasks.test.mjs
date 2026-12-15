@@ -21,7 +21,7 @@ test('the settings payload never turns the push on', () => {
       }),
     ),
     {
-      enabled: false,
+      enabled: true,
       horizonDays: 30,
       includeRecurring: true,
       includeUndated: false,
@@ -29,6 +29,8 @@ test('the settings payload never turns the push on', () => {
       projectIds: [3, 7],
     },
   )
+  assert.equal(lib.toSettingsPayload({ enabled: 'yes' }).enabled, false)
+  assert.equal(lib.toSettingsPayload(null).enabled, false)
   assert.equal(lib.toSettingsPayload({ horizonDays: '' }).horizonDays, null)
   assert.equal(lib.toSettingsPayload({ horizonDays: '2.5' }).horizonDays, null)
   assert.deepEqual(plain(lib.toSettingsPayload(null).projectIds), [])
@@ -104,4 +106,12 @@ test('the result of the Google sign-in is read from the URL', () => {
   )
   assert.equal(lib.parseCallbackResult('?googleTasks=maybe'), null)
   assert.equal(lib.parseCallbackResult(''), null)
+})
+
+test('push latency is shown in seconds', () => {
+  assert.equal(lib.formatPushSeconds(1234), '1.2')
+  assert.equal(lib.formatPushSeconds(0), '0.0')
+  for (const missing of [null, undefined, -1, NaN]) {
+    assert.equal(lib.formatPushSeconds(missing), null)
+  }
 })

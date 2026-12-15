@@ -1,7 +1,7 @@
-// fork alexdev: personal Google Tasks integration — account, filters and the
-// dry-run of what would be sent. Nothing is written to Google from here yet.
+// fork alexdev: personal Google Tasks integration — account, the push switch
+// and its last round, filters and the dry-run of what would be sent.
 import { Capacitor } from '@capacitor/core'
-import { Google, LinkOff, Visibility } from '@mui/icons-material'
+import { Google, LinkOff, Sync, Visibility } from '@mui/icons-material'
 import {
   Alert,
   Box,
@@ -18,9 +18,11 @@ import {
   Option,
   Select,
   Stack,
+  Switch,
   Typography,
 } from '@mui/joy'
 import moment from 'moment'
+import PropTypes from 'prop-types'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
@@ -33,9 +35,11 @@ import {
   GetGoogleTasksStatus,
   GetProjects,
   PreviewGoogleTasks,
+  SyncGoogleTasks,
   UpdateGoogleTasksSettings,
 } from '../../utils/Fetcher'
 import {
+  formatPushSeconds,
   groupExcluded,
   groupTasksByDay,
   isValidHorizon,
@@ -47,12 +51,114 @@ import SettingsLayout from './SettingsLayout'
 import SettingsSection from './SettingsSection'
 
 const formFromSettings = settings => ({
+  enabled: settings?.enabled === true,
   horizonDays: settings?.horizonDays ? String(settings.horizonDays) : '',
   includeRecurring: settings?.includeRecurring ?? true,
   includeUndated: settings?.includeUndated ?? true,
   notesExcerpt: settings?.notesExcerpt ?? false,
   projectIds: settings?.projectIds || [],
 })
+
+// The push switch and what the last round did.
+const PushSection = ({ busy, onReconnect, onSync, onToggle, status }) => {
+  const { t } = useTranslation('settings')
+  const account = status.account
+  return (
+    <SettingsSection
+      title={t('googleTasks.pushTitle')}
+      description={t('googleTasks.pushHint', { list: status.listName })}
+    >
+      <Stack spacing={1.5}>
+        {account?.status === 'needs_reconnect' && (
+          <Alert
+            color='warning'
+            endDecorator={
+              <Button
+                size='sm'
+                variant='soft'
+                color='warning'
+                loading={busy === 'connect'}
+                onClick={onReconnect}
+              >
+                {t('googleTasks.reconnect')}
+              </Button>
+            }
+          >
+            {t('googleTasks.needsReconnect')}
+          </Alert>
+        )}
+        <Typography
+          component='label'
+          level='title-sm'
+          startDecorator={
+            <Switch
+              checked={status.settings.enabled}
+              disabled={
+                busy === 'push' ||
+                !status.pushAvailable ||
+                (!status.settings.enabled && account?.status !== 'connected')
+              }
+              onChange={event => onToggle(event.target.checked)}
+              sx={{ mr: 1 }}
+            />
+          }
+        >
+          {t('googleTasks.pushSwitch')}
+        </Typography>
+        {!account && (
+          <Typography level='body-xs' textColor='text.tertiary'>
+            {t('googleTasks.connectFirst')}
+          </Typography>
+        )}
+        {account && status.settings.enabled && (
+          <Stack
+            direction={{ xs: 'column', sm: 'row' }}
+            spacing={1.5}
+            sx={{ alignItems: { sm: 'center' } }}
+          >
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Typography level='body-sm'>
+                {account.lastSyncAt
+                  ? t('googleTasks.lastSync', {
+                      date: moment(account.lastSyncAt).format('L LT'),
+                    })
+                  : t('googleTasks.neverSynced')}
+              </Typography>
+              <Typography level='body-xs' textColor='text.tertiary'>
+                {t('googleTasks.syncedCount', {
+                  count: account.syncedCount ?? 0,
+                })}
+                {formatPushSeconds(account.lastPushMs) &&
+                  ' · ' +
+                    t('googleTasks.lastPush', {
+                      seconds: formatPushSeconds(account.lastPushMs),
+                    })}
+              </Typography>
+            </Box>
+            <Button
+              size='sm'
+              variant='soft'
+              startDecorator={<Sync />}
+              loading={busy === 'sync'}
+              disabled={account.status !== 'connected'}
+              onClick={onSync}
+            >
+              {t('googleTasks.syncNow')}
+            </Button>
+          </Stack>
+        )}
+      </Stack>
+    </SettingsSection>
+  )
+}
+
+PushSection.propTypes = {
+  busy: PropTypes.string,
+  onReconnect: PropTypes.func.isRequired,
+  onSync: PropTypes.func.isRequired,
+  onToggle: PropTypes.func.isRequired,
+  status: PropTypes.object.isRequired,
+}
 
 const GoogleTasksSettings = () => {
   const { t } = useTranslation('settings')
@@ -155,6 +261,51 @@ const GoogleTasksSettings = () => {
       await load()
     })
 
+  // The switch saves at once, with the filters as they were last saved.
+  const savePush = enabled =>
+    run('push', async () => {
+      await UpdateGoogleTasksSettings(
+        toSettingsPayload({ ...formFromSettings(status.settings), enabled }),
+      )
+      showNotification({
+        type: 'success',
+        message: t(
+          enabled ? 'googleTasks.pushEnabled' : 'googleTasks.pushDisabled',
+        ),
+      })
+      await load()
+    })
+
+  const togglePush = enabled => {
+    if (!enabled) {
+      savePush(false)
+      return
+    }
+    setConfirm({
+      isOpen: true,
+      title: t('googleTasks.pushOnTitle'),
+      message: t('googleTasks.pushOnMessage', { list: status.listName }),
+      confirmText: t('googleTasks.pushOn'),
+      cancelText: t('common.cancel'),
+      onClose: confirmed => {
+        setConfirm({})
+        if (confirmed) savePush(true)
+      },
+    })
+  }
+
+  const syncNow = () =>
+    run('sync', async () => {
+      await SyncGoogleTasks()
+      showNotification({
+        type: 'success',
+        message: t('googleTasks.syncQueued'),
+      })
+      // The round runs in the background: read its result a moment later.
+      await new Promise(resolve => setTimeout(resolve, 4000))
+      await load()
+    })
+
   const loadPreview = () =>
     run('preview', async () => {
       setPreviewError(null)
@@ -202,10 +353,6 @@ const GoogleTasksSettings = () => {
               : t('googleTasks.callbackError', { reason: callback.reason })}
           </Alert>
         )}
-
-        <Alert color='neutral' variant='soft'>
-          {t('googleTasks.pushNotYet')}
-        </Alert>
 
         <SettingsSection
           title={t('googleTasks.accountTitle')}
@@ -260,6 +407,14 @@ const GoogleTasksSettings = () => {
             </Button>
           )}
         </SettingsSection>
+
+        <PushSection
+          status={status}
+          busy={busy}
+          onToggle={togglePush}
+          onSync={syncNow}
+          onReconnect={connect}
+        />
 
         <SettingsSection
           title={t('googleTasks.filtersTitle')}
