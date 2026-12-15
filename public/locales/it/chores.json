@@ -1115,5 +1115,40 @@
     "appNotOpenedMessage": "Se l'app non è installata su questo dispositivo, copia il collegamento e aprilo altrove.",
     "more": "+{{count}}",
     "moreTitle": "Altri {{count}} collegamenti nel dettaglio dell'attività"
+  },
+  "choreActions": {
+    "sectionTitle": "Azioni rapide",
+    "sectionSummary": "Pulsanti che aprono il posto dove si lavora: una pagina, un oggetto AnyType, ChatGPT",
+    "editorHelp": "Pulsanti mostrati sull'attività. Aprono soltanto: al completamento non viene eseguito nulla. La vista compatta mostra prima quella principale, due in tutto.",
+    "type": "Tipo",
+    "typeLink": "Collegamento",
+    "typeChatGpt": "ChatGPT",
+    "label": "Etichetta",
+    "labelPlaceholderLink": "es. Apri in AnyType",
+    "labelPlaceholderChatGpt": "es. Programma con ChatGPT",
+    "url": "Indirizzo",
+    "urlHelp": "Indirizzi http, https, mailto, tel o anytype://.",
+    "prompt": "Prompt",
+    "promptHelp": "Apre ChatGPT con questo prompt; è sempre disponibile anche Copia prompt.",
+    "primary": "Principale",
+    "moveUp": "Sposta su",
+    "moveDown": "Sposta giù",
+    "remove": "Rimuovi azione",
+    "add": "Aggiungi azione",
+    "copyPrompt": "Copia prompt",
+    "promptCopied": "Prompt copiato",
+    "openChatGptTitle": "Apre ChatGPT con il prompt già scritto",
+    "promptTooLong": "Troppo lungo per aprirlo direttamente: copia il prompt",
+    "errors": {
+      "checkActions": "Controlla le azioni rapide",
+      "tooMany": "Al massimo {{max}} azioni.",
+      "twoPrimary": "Una sola azione può essere principale.",
+      "labelRequired": "Aggiungi un'etichetta.",
+      "labelTooLong": "L'etichetta può avere al massimo {{max}} caratteri.",
+      "urlInvalid": "Usa un indirizzo completo http, https, mailto, tel o anytype://.",
+      "promptRequired": "Scrivi il prompt.",
+      "promptTooLong": "Il prompt può avere al massimo {{max}} caratteri.",
+      "typeInvalid": "Scegli un tipo."
+    }
   }
 }

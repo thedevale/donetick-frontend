@@ -10,11 +10,13 @@ import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
+import ChoreActionButton from '../../../components/common/ChoreActionButton'
 import { LinkTypeIcon } from '../../../components/common/ExternalLinkChip'
 import { useLocalization } from '../../../contexts/LocalizationContext'
 import { useChorePermissions } from '../../../hooks/useChorePermissions'
 import { useExternalLinkOpener } from '../../../hooks/useExternalLinkOpener'
 import { usePendingCommands } from '../../../hooks/usePendingCommands'
+import { getCompactItems } from '../../../utils/ChoreActions'
 import {
   getDueDateChipColor,
   getDueDateChipText,
@@ -22,7 +24,7 @@ import {
 } from '../../../utils/ChoreCardHelpers'
 import { notInCompletionWindow } from '../../../utils/Chores'
 import { getPriorityColor } from '../../../utils/Colors'
-import { getChoreLinks, limitLinks } from '../../../utils/ExternalLinks'
+import { getChoreLinks } from '../../../utils/ExternalLinks'
 import { visibleLabels } from '../../../utils/Labels'
 import { ChoreActionMenuTrigger } from '../../components/ChoreActionMenu'
 import ChoreStatusChip from '../../components/ChoreStatusChip'
@@ -76,7 +78,14 @@ const ProjectTaskRow = memo(function ProjectTaskRow({
     links: allLinks,
     title: { after, before, link: nameLink },
   } = getChoreLinks(chore)
-  const { hidden: hiddenLinks, visible: links } = limitLinks(allLinks, 2)
+  // fork alexdev: structured actions first, then the text links.
+  const { hidden: hiddenLinks, visible: compactItems } = getCompactItems(
+    chore.actions,
+    allLinks,
+    2,
+  )
+  const links = compactItems.filter(item => item.link).map(item => item.link)
+  const actions = compactItems.filter(item => item.action)
   const dueColor = getDueDateChipColor(chore.nextDueDate, chore)
 
   return (
@@ -279,6 +288,16 @@ const ProjectTaskRow = memo(function ProjectTaskRow({
         )}
       </Box>
 
+      {!isMultiSelectMode &&
+        actions.map(item => (
+          <ChoreActionButton
+            key={item.key}
+            action={item.action}
+            variant='icon'
+            iconSize={14}
+            sx={{ minWidth: 28, '--IconButton-size': '28px' }}
+          />
+        ))}
       {!isMultiSelectMode &&
         links.map(item => (
           <IconButton

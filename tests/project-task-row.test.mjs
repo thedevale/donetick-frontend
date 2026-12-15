@@ -13,6 +13,9 @@ import {
 
 const choreAccess = loadChoreAccess()
 const externalLinks = loadExternalLinks()
+const choreActions = loadSource('src/utils/ChoreActions.js', {
+  './ExternalLinks': externalLinks,
+})
 const labelsModule = loadSource('src/utils/Labels.js')
 
 // Exercise the row's real render and handlers with lightweight hook/component
@@ -74,6 +77,11 @@ function render(overrides = {}, options = {}) {
     '../../../utils/Colors': { getPriorityColor: () => '#d32f2f' },
     // fork alexdev: real link and permission rules, stubbed opener.
     '../../../utils/ExternalLinks': externalLinks,
+    '../../../utils/ChoreActions': choreActions,
+    '../../../components/common/ChoreActionButton': {
+      default: 'ChoreActionButton',
+      __esModule: true,
+    },
     '../../../components/common/ExternalLinkChip': {
       LinkTypeIcon: 'LinkTypeIcon',
     },
@@ -293,4 +301,50 @@ test('no link buttons without links or while selecting', () => {
     chore: { id: 9, name: 'Vai su https://a.example', status: 0 },
   })
   assert.equal(linkButtons(selecting).length, 0)
+})
+
+test('structured actions come before text links, two in all', () => {
+  const row = render({
+    chore: {
+      id: 9,
+      name: 'Programmare la live',
+      description:
+        '<a href="https://review.example/">Review</a> https://other.example',
+      actions: [
+        {
+          type: 'link',
+          label: 'Apri Review Server',
+          url: 'https://review.example/',
+          order: 1,
+        },
+        {
+          type: 'chatgpt',
+          label: 'Programma con ChatGPT',
+          prompt: 'Programma',
+          primary: true,
+          order: 0,
+        },
+      ],
+      status: 0,
+    },
+  })
+  const actionButtons = findAll(
+    row.tree,
+    node => node.type === 'ChoreActionButton',
+  )
+  assert.deepEqual(
+    actionButtons.map(node => [node.props.action.label, node.props.variant]),
+    [
+      ['Programma con ChatGPT', 'icon'],
+      ['Apri Review Server', 'icon'],
+    ],
+  )
+  assert.equal(linkButtons(row).length, 0, 'no room left for text links')
+  const more = find(
+    row.tree,
+    node =>
+      node.type === 'Typography' &&
+      node.props.title === 'externalLinks.moreTitle',
+  )
+  assert.ok(more, 'the other link is counted in +N')
 })

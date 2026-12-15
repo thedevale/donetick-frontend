@@ -44,7 +44,20 @@ export const useExternalLinkOpener = () => {
     [copyLink, showNotification, t],
   )
 
-  return { copyLink, openLink }
+  // fork alexdev: copy any text (ChatGPT prompts) with the same feedback.
+  const copyValue = useCallback(
+    async (value, successMessage) => {
+      const copied = await copyText(value)
+      showNotification?.({
+        type: copied ? 'success' : 'error',
+        message: copied ? successMessage : t('externalLinks.copyFailed'),
+      })
+      return copied
+    },
+    [showNotification, t],
+  )
+
+  return { copyLink, copyValue, openLink }
 }
 
 /**

@@ -18,6 +18,7 @@ import {
   HorizontalRule,
   InfoOutlined,
   LabelOutlined,
+  LaunchOutlined,
   LockOutlined,
   NotificationsOutlined,
   Save,
@@ -95,6 +96,7 @@ import {
   normalizeAssignStrategy,
 } from '../../utils/AssignmentRotation'
 import { canEditChore } from '../../utils/ChoreAccess'
+import { orderActions, toActionPayload } from '../../utils/ChoreActions'
 import { getTextColorFromBackgroundColor } from '../../utils/Colors.jsx'
 import { sanitizeRemindersForPlan } from '../../utils/entitlements'
 import {
@@ -137,6 +139,7 @@ import { ProjectAccessIcon } from '../Projects/ProjectVisibilityField'
 import CompletionActionsSection from './CompletionActionsSection'
 import EditorSection from './EditorSection'
 import RepeatSection from './RepeatSection'
+import TaskActionsSection from './TaskActionsSection'
 import WizardContainer from './WizardContainer'
 import WizardStepper from './WizardStepper'
 
@@ -205,6 +208,9 @@ const ChoreEdit = () => {
   const [priority, setPriority] = useState(0)
   const [completionActions, setCompletionActions] = useState([])
   const [completionActionsValid, setCompletionActionsValid] = useState(true)
+  // fork alexdev: structured task actions (links, ChatGPT prompts)
+  const [choreActions, setChoreActions] = useState([])
+  const [choreActionsValid, setChoreActionsValid] = useState(true)
   const [points, setPoints] = useState(-1)
   const [requireApproval, setRequireApproval] = useState(false)
   const [isPrivate, setIsPrivate] = useState(false)
@@ -347,6 +353,7 @@ const ChoreEdit = () => {
     subTasks,
     attachments,
     completionActions,
+    choreActions,
     points,
     requireApproval,
     isPrivate,
@@ -420,6 +427,7 @@ const ChoreEdit = () => {
     dueDate: 'schedule',
     thingTrigger: 'schedule',
     completionActions: 'actions',
+    choreActions: 'taskActions',
   }
   const focusError = key => {
     const step =
@@ -432,6 +440,7 @@ const ChoreEdit = () => {
         dueDate: 1,
         thingTrigger: 1,
         completionActions: 3,
+        choreActions: 3,
       }[key] ?? 3
     if (!singlePageEditor) setWizardStep(step)
     requestAnimationFrame(() => {
@@ -535,6 +544,8 @@ const ChoreEdit = () => {
 
     if (!completionActionsValid)
       errors.completionActions = 'Check the completion actions and their values'
+    if (!choreActionsValid)
+      errors.choreActions = t('choreActions.errors.checkActions')
 
     // if there is any error then return false:
     if (step !== null) {
@@ -703,6 +714,7 @@ const ChoreEdit = () => {
       },
       thingTrigger: thingTrigger,
       completionActions,
+      actions: toActionPayload(choreActions),
       points: points < 0 ? null : points,
       requireApproval: requireApproval,
       isPrivate: isPrivate,
@@ -927,6 +939,7 @@ const ChoreEdit = () => {
 
       setNotificationMetadata(data.res.notificationMetadata)
       setCompletionActions(data.res.completionActions || [])
+      setChoreActions(orderActions(data.res.actions))
       setPoints(
         data.res.points != null && data.res.points >= 0 ? data.res.points : -1,
       )
@@ -2501,6 +2514,28 @@ const ChoreEdit = () => {
                 </Box>
               </EditorSection>
             </Box>
+            <EditorSection
+              title={t('choreActions.sectionTitle')}
+              icon={LaunchOutlined}
+              section='taskActions'
+              collapsible
+              defaultOpen={choreActions.length > 0}
+              error={errors.choreActions}
+              summary={
+                choreActions.length
+                  ? choreActions
+                      .map(action => action.label)
+                      .filter(Boolean)
+                      .join(' · ')
+                  : t('choreActions.sectionSummary')
+              }
+            >
+              <TaskActionsSection
+                actions={choreActions}
+                onChange={setChoreActions}
+                onValidate={setChoreActionsValid}
+              />
+            </EditorSection>
             <EditorSection
               title={t('taskEditor.onCompletion')}
               icon={BoltOutlined}

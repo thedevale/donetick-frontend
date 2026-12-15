@@ -8,16 +8,18 @@ import { Box, IconButton, Typography } from '@mui/joy'
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import ChoreActionButton from '../../../components/common/ChoreActionButton'
 import { LinkTypeIcon } from '../../../components/common/ExternalLinkChip'
 import { useLocalization } from '../../../contexts/LocalizationContext'
 import { useExternalLinkOpener } from '../../../hooks/useExternalLinkOpener'
 import { usePendingCommands } from '../../../hooks/usePendingCommands'
+import { getCompactItems } from '../../../utils/ChoreActions'
 import {
   getDueDateChipColor,
   getDueDateChipText,
   getRecurrentChipText,
 } from '../../../utils/ChoreCardHelpers'
-import { getChoreLinks, limitLinks } from '../../../utils/ExternalLinks'
+import { getChoreLinks } from '../../../utils/ExternalLinks'
 import { ChoreActionMenuTrigger } from '../../components/ChoreActionMenu'
 import ChoreStatusChip from '../../components/ChoreStatusChip'
 import PendingBadge from '../../components/PendingBadge'
@@ -55,7 +57,14 @@ const ProjectBoardCard = memo(function ProjectBoardCard({
     links: allLinks,
     title: { after, before, link: link },
   } = getChoreLinks(chore)
-  const { hidden: hiddenLinks, visible: links } = limitLinks(allLinks, 2)
+  // fork alexdev: structured actions first, then the text links.
+  const { hidden: hiddenLinks, visible: compactItems } = getCompactItems(
+    chore.actions,
+    allLinks,
+    2,
+  )
+  const links = compactItems.filter(item => item.link).map(item => item.link)
+  const actions = compactItems.filter(item => item.action)
   const subtasks = chore.subTasks || []
   const recurrent =
     chore.frequencyType && !['once', 'no_repeat'].includes(chore.frequencyType)
@@ -211,6 +220,16 @@ const ProjectBoardCard = memo(function ProjectBoardCard({
           )}
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+          {!isMultiSelectMode &&
+            actions.map(item => (
+              <ChoreActionButton
+                key={item.key}
+                action={item.action}
+                variant='icon'
+                iconSize={15}
+                sx={{ minWidth: 44, minHeight: 44 }}
+              />
+            ))}
           {!isMultiSelectMode &&
             links.map(item => (
               <IconButton

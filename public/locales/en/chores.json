@@ -1503,5 +1503,40 @@
     "appNotOpenedMessage": "If the app is not installed on this device, copy the link and open it elsewhere.",
     "more": "+{{count}}",
     "moreTitle": "{{count}} more links in the task details"
+  },
+  "choreActions": {
+    "sectionTitle": "Quick actions",
+    "sectionSummary": "Buttons that open where the work happens: a page, an AnyType object, ChatGPT",
+    "editorHelp": "Buttons shown on the task. They only open things: nothing runs when the task is completed. The compact view shows the primary one first and two in all.",
+    "type": "Type",
+    "typeLink": "Link",
+    "typeChatGpt": "ChatGPT",
+    "label": "Label",
+    "labelPlaceholderLink": "e.g. Open in AnyType",
+    "labelPlaceholderChatGpt": "e.g. Schedule with ChatGPT",
+    "url": "Address",
+    "urlHelp": "http, https, mailto, tel or anytype:// addresses.",
+    "prompt": "Prompt",
+    "promptHelp": "Opens ChatGPT with this prompt; Copy prompt is always available as well.",
+    "primary": "Primary",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove action",
+    "add": "Add action",
+    "copyPrompt": "Copy prompt",
+    "promptCopied": "Prompt copied",
+    "openChatGptTitle": "Opens ChatGPT with the prompt filled in",
+    "promptTooLong": "Too long to open directly: copies the prompt",
+    "errors": {
+      "checkActions": "Check the quick actions",
+      "tooMany": "At most {{max}} actions.",
+      "twoPrimary": "Only one action can be primary.",
+      "labelRequired": "Add a label.",
+      "labelTooLong": "The label can be at most {{max}} characters.",
+      "urlInvalid": "Use a full http, https, mailto, tel or anytype:// address.",
+      "promptRequired": "Write the prompt.",
+      "promptTooLong": "The prompt can be at most {{max}} characters.",
+      "typeInvalid": "Choose a type."
+    }
   }
 }

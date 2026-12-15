@@ -37,6 +37,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 
+import ChoreActionButton from '../../components/common/ChoreActionButton'
 import EmptyState from '../../components/common/EmptyState'
 import ExternalLinkChip from '../../components/common/ExternalLinkChip'
 import {
@@ -61,6 +62,7 @@ import {
 } from '../../queries/TimeQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries.jsx'
 import { useNotification } from '../../service/NotificationProvider'
+import { actionLink, sortActions } from '../../utils/ChoreActions'
 import { getDueDateChipText, isAllDayDue } from '../../utils/ChoreCardHelpers'
 import { ChoreStatus, notInCompletionWindow } from '../../utils/Chores.jsx'
 import {
@@ -171,9 +173,16 @@ const ChoreView = () => {
   // fork alexdev: every link of the task (title and description, anchor
   // text kept), each with open and copy; description links use the allowlist.
   const {
-    links: externalLinks,
+    links: textLinks,
     title: { after: titleAfterLink, before: titleBeforeLink },
   } = getChoreLinks(chore)
+  // fork alexdev: every structured action as a button; text links that an
+  // action already opens are not repeated.
+  const choreActions = sortActions(chore.actions)
+  const actionHrefs = new Set(
+    choreActions.map(action => actionLink(action)?.href).filter(Boolean),
+  )
+  const externalLinks = textLinks.filter(link => !actionHrefs.has(link.href))
   const displayName = `${titleBeforeLink}${titleAfterLink}`.trim()
   const handleRichTextClick = useRichTextLinkClick()
   const notesHtml = useDescriptionHtml(chore?.notes || '', {
@@ -904,6 +913,28 @@ const ChoreView = () => {
               ? `${t('choreView.due')} ${fmt.dateTime(chore.nextDueDate)}`
               : t('choreView.na')}
           </Chip>
+          {choreActions.length > 0 && (
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'center',
+                flexWrap: 'wrap',
+                gap: 0.75,
+                width: '100%',
+                my: 0.5,
+              }}
+            >
+              {choreActions.map((action, index) => (
+                <ChoreActionButton
+                  key={`${index}-${action.label}`}
+                  action={action}
+                  variant='button'
+                  size='sm'
+                  iconSize={16}
+                />
+              ))}
+            </Box>
+          )}
           {externalLinks.map(item => (
             <ExternalLinkChip
               key={item.href}

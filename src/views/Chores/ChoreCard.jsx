@@ -24,6 +24,7 @@ import {
 } from '@mui/joy'
 import { useTranslation } from 'react-i18next'
 
+import ChoreActionButton from '../../components/common/ChoreActionButton'
 import ExternalLinkChip, {
   MoreLinksChip,
 } from '../../components/common/ExternalLinkChip'
@@ -31,6 +32,7 @@ import { useLocalization } from '../../contexts/LocalizationContext'
 import { useThemeSkin } from '../../contexts/ThemeSkinContext'
 import { useChorePermissions } from '../../hooks/useChorePermissions'
 import { usePendingCommands } from '../../hooks/usePendingCommands'
+import { getCompactItems } from '../../utils/ChoreActions'
 import {
   getDueDateChipColor,
   getDueDateChipText,
@@ -38,7 +40,7 @@ import {
 } from '../../utils/ChoreCardHelpers.jsx'
 import { notInCompletionWindow } from '../../utils/Chores.jsx'
 import { getTextColorFromBackgroundColor } from '../../utils/Colors.jsx'
-import { getChoreLinks, limitLinks } from '../../utils/ExternalLinks.js'
+import { getChoreLinks } from '../../utils/ExternalLinks.js'
 import { visibleLabels } from '../../utils/Labels'
 import Priorities from '../../utils/Priorities'
 import ChoreActionMenu, {
@@ -115,9 +117,12 @@ const ChoreCard = ({
     before: titleBeforeLink,
     link: titleLink,
   } = titleParts
-  const { hidden: hiddenLinkCount, visible: descriptionLinks } = limitLinks(
+  // fork alexdev: structured actions come first; with none, the links of
+  // the description fill the row (the title link is already inline).
+  const { hidden: hiddenLinkCount, visible: compactItems } = getCompactItems(
+    chore.actions,
     choreLinks.filter(item => item.href !== titleLink?.href),
-    titleLink ? 1 : 2,
+    chore.actions?.length ? 2 : titleLink ? 1 : 2,
   )
 
   return (
@@ -336,20 +341,35 @@ const ChoreCard = ({
                         {chore.points}
                       </Chip>
                     )}
-                    {descriptionLinks.map(item => (
-                      <ExternalLinkChip
-                        key={item.href}
-                        link={item}
-                        size='md'
-                        iconSize={16}
-                        sx={{
-                          position: 'relative',
-                          mr: 0.5,
-                          top: 2,
-                          zIndex: 1,
-                        }}
-                      />
-                    ))}
+                    {compactItems.map(item =>
+                      item.action ? (
+                        <ChoreActionButton
+                          key={item.key}
+                          action={item.action}
+                          size='md'
+                          iconSize={16}
+                          sx={{
+                            position: 'relative',
+                            mr: 0.5,
+                            top: 2,
+                            zIndex: 1,
+                          }}
+                        />
+                      ) : (
+                        <ExternalLinkChip
+                          key={item.key}
+                          link={item.link}
+                          size='md'
+                          iconSize={16}
+                          sx={{
+                            position: 'relative',
+                            mr: 0.5,
+                            top: 2,
+                            zIndex: 1,
+                          }}
+                        />
+                      ),
+                    )}
                     <MoreLinksChip
                       count={hiddenLinkCount}
                       sx={{ position: 'relative', mr: 0.5, top: 2 }}
