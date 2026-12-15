@@ -1150,5 +1150,32 @@
       "promptTooLong": "Il prompt può avere al massimo {{max}} caratteri.",
       "typeInvalid": "Scegli un tipo."
     }
+  },
+  "choreMetadata": {
+    "source": "Fonte",
+    "openOriginal": "Apri l'originale",
+    "dueDate": "Scadenza",
+    "event": "Evento",
+    "eventAllDay": "Tutto il giorno",
+    "plannedDate": "Pianificata per",
+    "editorTitle": "Pianificazione",
+    "plannedDateHelp": "Il giorno in cui pensi di lavorarci. La scadenza resta il termine.",
+    "eventHelp": "Quando avviene l'evento (una live, un incontro), se è diverso dalla scadenza.",
+    "completionMode": {
+      "manual": "Si completa solo qui.",
+      "source_verified": "Si chiude da sola quando il lavoro è fatto nella fonte.",
+      "bidirectional": "Completarla qui la completa anche nella fonte."
+    },
+    "dueOrigin": {
+      "explicit": "Indicata nella fonte",
+      "derived": "Calcolata",
+      "manual": "Impostata a mano"
+    },
+    "sync": {
+      "ok": "Sincronizzata",
+      "pending": "In attesa di sincronizzazione",
+      "error": "Errore di sincronizzazione",
+      "stale": "Non aggiornata"
+    }
   }
 }

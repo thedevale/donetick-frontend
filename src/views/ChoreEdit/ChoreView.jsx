@@ -106,6 +106,7 @@ import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import NoteViewerModal from '../Modals/Inputs/NoteViewerModal'
 import NudgeModal from '../Modals/Inputs/NudgeModal'
 import WriteNFCModal from '../Modals/Inputs/WriteNFCModal'
+import ChoreSourceCard from './ChoreSourceCard'
 import TimePassedCard from './TimePassedCard.jsx'
 import TimerSplitButton from './TimerSplitButton.jsx'
 
@@ -1083,6 +1084,7 @@ const ChoreView = () => {
             </Grid>
           ))}
         </Grid>
+        <ChoreSourceCard chore={chore} />
         <Box
           sx={{
             display: 'flex',

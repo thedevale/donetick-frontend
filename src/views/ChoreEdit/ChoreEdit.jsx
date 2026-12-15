@@ -97,6 +97,7 @@ import {
 } from '../../utils/AssignmentRotation'
 import { canEditChore } from '../../utils/ChoreAccess'
 import { orderActions, toActionPayload } from '../../utils/ChoreActions'
+import { toDateTimeInput, toMetadataPayload } from '../../utils/ChoreMetadata'
 import { getTextColorFromBackgroundColor } from '../../utils/Colors.jsx'
 import { sanitizeRemindersForPlan } from '../../utils/entitlements'
 import {
@@ -138,6 +139,7 @@ import { useProjects } from '../Projects/ProjectQueries'
 import { ProjectAccessIcon } from '../Projects/ProjectVisibilityField'
 import CompletionActionsSection from './CompletionActionsSection'
 import EditorSection from './EditorSection'
+import PlanningFields from './PlanningFields'
 import RepeatSection from './RepeatSection'
 import TaskActionsSection from './TaskActionsSection'
 import WizardContainer from './WizardContainer'
@@ -211,6 +213,10 @@ const ChoreEdit = () => {
   // fork alexdev: structured task actions (links, ChatGPT prompts)
   const [choreActions, setChoreActions] = useState([])
   const [choreActionsValid, setChoreActionsValid] = useState(true)
+  // fork alexdev: planned day and event, apart from the due date
+  const [plannedDate, setPlannedDate] = useState('')
+  const [eventAt, setEventAt] = useState('')
+  const [eventAllDay, setEventAllDay] = useState(false)
   const [points, setPoints] = useState(-1)
   const [requireApproval, setRequireApproval] = useState(false)
   const [isPrivate, setIsPrivate] = useState(false)
@@ -354,6 +360,9 @@ const ChoreEdit = () => {
     attachments,
     completionActions,
     choreActions,
+    plannedDate,
+    eventAt,
+    eventAllDay,
     points,
     requireApproval,
     isPrivate,
@@ -715,6 +724,7 @@ const ChoreEdit = () => {
       thingTrigger: thingTrigger,
       completionActions,
       actions: toActionPayload(choreActions),
+      ...toMetadataPayload({ eventAllDay, eventAt, plannedDate }),
       points: points < 0 ? null : points,
       requireApproval: requireApproval,
       isPrivate: isPrivate,
@@ -940,6 +950,13 @@ const ChoreEdit = () => {
       setNotificationMetadata(data.res.notificationMetadata)
       setCompletionActions(data.res.completionActions || [])
       setChoreActions(orderActions(data.res.actions))
+      setPlannedDate(data.res.plannedDate || '')
+      setEventAllDay(Boolean(data.res.eventAt && data.res.eventAllDay))
+      setEventAt(
+        data.res.eventAllDay
+          ? toDateTimeInput(data.res.eventAt).slice(0, 10)
+          : toDateTimeInput(data.res.eventAt),
+      )
       setPoints(
         data.res.points != null && data.res.points >= 0 ? data.res.points : -1,
       )
@@ -1730,6 +1747,14 @@ const ChoreEdit = () => {
                   </RadioGroup>
                 </Box>
               )}
+              <PlanningFields
+                plannedDate={plannedDate}
+                onPlannedDateChange={setPlannedDate}
+                eventAt={eventAt}
+                onEventAtChange={setEventAt}
+                eventAllDay={eventAllDay}
+                onEventAllDayChange={setEventAllDay}
+              />
             </EditorSection>
 
             <EditorSection

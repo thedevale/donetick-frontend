@@ -1538,5 +1538,32 @@
       "promptTooLong": "The prompt can be at most {{max}} characters.",
       "typeInvalid": "Choose a type."
     }
+  },
+  "choreMetadata": {
+    "source": "Source",
+    "openOriginal": "Open original",
+    "dueDate": "Due date",
+    "event": "Event",
+    "eventAllDay": "All day",
+    "plannedDate": "Planned for",
+    "editorTitle": "Planning",
+    "plannedDateHelp": "The day you plan to work on it. The due date stays the deadline.",
+    "eventHelp": "When the event itself happens (a live, a meeting), if it differs from the due date.",
+    "completionMode": {
+      "manual": "Completed only here.",
+      "source_verified": "Closes by itself when the work is done in the source.",
+      "bidirectional": "Completing it here also completes it in the source."
+    },
+    "dueOrigin": {
+      "explicit": "Stated in the source",
+      "derived": "Worked out",
+      "manual": "Set by hand"
+    },
+    "sync": {
+      "ok": "Synced",
+      "pending": "Sync pending",
+      "error": "Sync error",
+      "stale": "Out of date"
+    }
   }
 }
