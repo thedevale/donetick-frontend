@@ -494,11 +494,17 @@ export const NotificationProvider = ({ children }) => {
         leaving={Boolean(notification.leaving)}
         message={message}
         title={title || t(config.defaultTitle)}
-        actionLabel={t('notification.undo')}
-        onAction={
+        // fork alexdev: a toast may carry its own action (e.g. "Copy link"),
+        // the undo action keeps its label.
+        actionLabel={
           notification.undoAction
+            ? t('notification.undo')
+            : notification.actionLabel
+        }
+        onAction={
+          notification.undoAction || notification.action
             ? () => {
-                notification.undoAction()
+                ;(notification.undoAction || notification.action)()
                 removeNotification(notification.id)
               }
             : undefined

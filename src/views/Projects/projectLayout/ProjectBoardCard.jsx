@@ -10,17 +10,14 @@ import { useTranslation } from 'react-i18next'
 
 import { LinkTypeIcon } from '../../../components/common/ExternalLinkChip'
 import { useLocalization } from '../../../contexts/LocalizationContext'
+import { useExternalLinkOpener } from '../../../hooks/useExternalLinkOpener'
 import { usePendingCommands } from '../../../hooks/usePendingCommands'
 import {
   getDueDateChipColor,
   getDueDateChipText,
   getRecurrentChipText,
 } from '../../../utils/ChoreCardHelpers'
-import {
-  getFirstLink,
-  openExternalLink,
-  splitTextAtFirstLink,
-} from '../../../utils/ExternalLinks'
+import { getChoreLinks, limitLinks } from '../../../utils/ExternalLinks'
 import { ChoreActionMenuTrigger } from '../../components/ChoreActionMenu'
 import ChoreStatusChip from '../../components/ChoreStatusChip'
 import PendingBadge from '../../components/PendingBadge'
@@ -52,14 +49,13 @@ const ProjectBoardCard = memo(function ProjectBoardCard({
   const assigneeName =
     assignee?.displayName ||
     (chore.assignedTo === null ? t('assignee.anyone') : null)
-  const { after, before, link } = splitTextAtFirstLink(chore.name)
-  const links = [
-    ...new Map(
-      [link, getFirstLink(chore.description)]
-        .filter(Boolean)
-        .map(item => [item.href, item]),
-    ).values(),
-  ]
+  // fork alexdev: all task links, two as buttons and the rest as +N.
+  const { copyLink, openLink } = useExternalLinkOpener()
+  const {
+    links: allLinks,
+    title: { after, before, link: link },
+  } = getChoreLinks(chore)
+  const { hidden: hiddenLinks, visible: links } = limitLinks(allLinks, 2)
   const subtasks = chore.subTasks || []
   const recurrent =
     chore.frequencyType && !['once', 'no_repeat'].includes(chore.frequencyType)
@@ -226,13 +222,26 @@ const ProjectBoardCard = memo(function ProjectBoardCard({
                 size='sm'
                 onClick={event => {
                   event.stopPropagation()
-                  openExternalLink(item)
+                  openLink(item)
+                }}
+                onContextMenu={event => {
+                  event.preventDefault()
+                  event.stopPropagation()
+                  copyLink(item)
                 }}
                 sx={{ color: 'text.tertiary', minWidth: 44, minHeight: 44 }}
               >
                 <LinkTypeIcon type={item.type} sx={{ fontSize: 15 }} />
               </IconButton>
             ))}
+          {!isMultiSelectMode && hiddenLinks > 0 && (
+            <Typography
+              title={t('externalLinks.moreTitle', { count: hiddenLinks })}
+              sx={metadataSx}
+            >
+              {t('externalLinks.more', { count: hiddenLinks })}
+            </Typography>
+          )}
         </Box>
       </Box>
     </Box>

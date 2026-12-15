@@ -5,6 +5,16 @@ import vm from 'node:vm'
 
 import { transformSync } from '@swc/core'
 
+import {
+  loadChoreAccess,
+  loadExternalLinks,
+  loadSource,
+} from './support/load-source.mjs'
+
+const choreAccess = loadChoreAccess()
+const externalLinks = loadExternalLinks()
+const labelsModule = loadSource('src/utils/Labels.js')
+
 // Exercise the row's real render and handlers with lightweight hook/component
 // stubs, without needing the application providers or a browser.
 const source = readFileSync(
@@ -30,6 +40,7 @@ function render(overrides = {}, options = {}) {
   const selections = []
   const navigations = []
   const menus = []
+  const links = []
   const modules = {
     react: { memo: component => component },
     'react/jsx-runtime': { jsx: element, jsxs: element },
@@ -61,9 +72,29 @@ function render(overrides = {}, options = {}) {
       notInCompletionWindow: () => options.outsideWindow,
     },
     '../../../utils/Colors': { getPriorityColor: () => '#d32f2f' },
-    '../../../utils/ExternalLinks': {
-      splitTextAtFirstHttpUrl: name => ({ before: name, after: '', url: null }),
-      getFirstHttpUrl: () => null,
+    // fork alexdev: real link and permission rules, stubbed opener.
+    '../../../utils/ExternalLinks': externalLinks,
+    '../../../components/common/ExternalLinkChip': {
+      LinkTypeIcon: 'LinkTypeIcon',
+    },
+    '../../../hooks/useExternalLinkOpener': {
+      useExternalLinkOpener: () => ({
+        copyLink: link => links.push(['copy', link.href]),
+        openLink: link => links.push(['open', link.href]),
+      }),
+    },
+    '../../components/ChoreStatusChip': {
+      default: 'ChoreStatusChip',
+      __esModule: true,
+    },
+    '../../../utils/Labels': labelsModule,
+    '../../../hooks/useChorePermissions': {
+      useChorePermissions: chore =>
+        choreAccess.getChorePermissions(
+          chore,
+          options.impersonatedUser?.userId || 5,
+          options.members || [],
+        ),
     },
     '../../components/ChoreActionMenu': {
       ChoreActionMenuTrigger: 'MenuTrigger',
@@ -91,6 +122,7 @@ function render(overrides = {}, options = {}) {
   }
   return {
     tree: exports.default(props),
+    links,
     actions,
     selections,
     navigations,
@@ -200,4 +232,65 @@ test('due date is plain text and offline changes keep their indicator', () => {
   assert.equal(due.props.dateTime, '2026-01-01')
   assert.equal(due.props.sx.color, 'danger.plainColor')
   assert.ok(find(row.tree, node => node.type === 'PendingBadge'))
+})
+
+// fork alexdev: every link of the task, two as buttons, the rest as +N.
+const findAll = (node, predicate, found = []) => {
+  if (!node || typeof node !== 'object') return found
+  if (predicate(node)) found.push(node)
+  for (const child of [node.props?.children].flat(Infinity)) {
+    findAll(child, predicate, found)
+  }
+  return found
+}
+const linkButtons = row =>
+  findAll(
+    row.tree,
+    node =>
+      node.type === 'IconButton' &&
+      node.props.className === 'project-task-secondary-action',
+  )
+
+test('links from title and description: two buttons and a +N marker', () => {
+  const anytype = 'anytype://object?objectId=abc&amp;spaceId=space'
+  const row = render({
+    chore: {
+      id: 9,
+      name: 'Pubblica https://review.example/x',
+      description:
+        `<p><a href="${anytype}">Apri in AnyType</a></p>` +
+        '<p><a href="https://notion.example/p">Script</a></p>' +
+        '<p><a href="javascript:alert(1)">no</a></p>',
+      status: 0,
+    },
+  })
+  const buttons = linkButtons(row)
+  assert.deepEqual(
+    buttons.map(button => button.props.title),
+    ['review.example', 'Apri in AnyType'],
+  )
+  const more = find(
+    row.tree,
+    node =>
+      node.type === 'Typography' &&
+      node.props.title === 'externalLinks.moreTitle',
+  )
+  assert.equal(more.props.children, 'externalLinks.more')
+
+  const event = { preventDefault: () => {}, stopPropagation: () => {} }
+  buttons[1].props.onClick(event)
+  buttons[0].props.onContextMenu(event)
+  assert.deepEqual(row.links, [
+    ['open', 'anytype://object?objectId=abc&spaceId=space'],
+    ['copy', 'https://review.example/x'],
+  ])
+})
+
+test('no link buttons without links or while selecting', () => {
+  assert.equal(linkButtons(render()).length, 0)
+  const selecting = render({
+    isMultiSelectMode: true,
+    chore: { id: 9, name: 'Vai su https://a.example', status: 0 },
+  })
+  assert.equal(linkButtons(selecting).length, 0)
 })

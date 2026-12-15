@@ -13,6 +13,7 @@ import { useNavigate } from 'react-router-dom'
 import { LinkTypeIcon } from '../../../components/common/ExternalLinkChip'
 import { useLocalization } from '../../../contexts/LocalizationContext'
 import { useChorePermissions } from '../../../hooks/useChorePermissions'
+import { useExternalLinkOpener } from '../../../hooks/useExternalLinkOpener'
 import { usePendingCommands } from '../../../hooks/usePendingCommands'
 import {
   getDueDateChipColor,
@@ -21,11 +22,7 @@ import {
 } from '../../../utils/ChoreCardHelpers'
 import { notInCompletionWindow } from '../../../utils/Chores'
 import { getPriorityColor } from '../../../utils/Colors'
-import {
-  getFirstLink,
-  openExternalLink,
-  splitTextAtFirstLink,
-} from '../../../utils/ExternalLinks'
+import { getChoreLinks, limitLinks } from '../../../utils/ExternalLinks'
 import { visibleLabels } from '../../../utils/Labels'
 import { ChoreActionMenuTrigger } from '../../components/ChoreActionMenu'
 import ChoreStatusChip from '../../components/ChoreStatusChip'
@@ -73,14 +70,13 @@ const ProjectTaskRow = memo(function ProjectTaskRow({
   const extraLabels = Math.max(0, publicLabels.length - 1)
   const recurrent =
     chore.frequencyType && !['once', 'no_repeat'].includes(chore.frequencyType)
-  const { after, before, link: nameLink } = splitTextAtFirstLink(chore.name)
-  const links = [
-    ...new Map(
-      [nameLink, getFirstLink(chore.description)]
-        .filter(Boolean)
-        .map(item => [item.href, item]),
-    ).values(),
-  ]
+  // fork alexdev: all task links, two as buttons and the rest as +N.
+  const { copyLink, openLink } = useExternalLinkOpener()
+  const {
+    links: allLinks,
+    title: { after, before, link: nameLink },
+  } = getChoreLinks(chore)
+  const { hidden: hiddenLinks, visible: links } = limitLinks(allLinks, 2)
   const dueColor = getDueDateChipColor(chore.nextDueDate, chore)
 
   return (
@@ -294,7 +290,12 @@ const ProjectTaskRow = memo(function ProjectTaskRow({
             title={item.label}
             onClick={event => {
               event.stopPropagation()
-              openExternalLink(item)
+              openLink(item)
+            }}
+            onContextMenu={event => {
+              event.preventDefault()
+              event.stopPropagation()
+              copyLink(item)
             }}
             sx={{
               color: 'text.tertiary',
@@ -305,6 +306,15 @@ const ProjectTaskRow = memo(function ProjectTaskRow({
             <LinkTypeIcon type={item.type} sx={{ fontSize: 14 }} />
           </IconButton>
         ))}
+      {!isMultiSelectMode && hiddenLinks > 0 && (
+        <Typography
+          level='body-xs'
+          title={t('externalLinks.moreTitle', { count: hiddenLinks })}
+          sx={{ color: 'text.tertiary', flexShrink: 0 }}
+        >
+          {t('externalLinks.more', { count: hiddenLinks })}
+        </Typography>
+      )}
 
       {chore.nextDueDate && (
         <Typography

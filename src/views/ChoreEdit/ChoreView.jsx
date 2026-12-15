@@ -49,6 +49,7 @@ import { useLocalization } from '../../contexts/LocalizationContext'
 import { useThemeSkin } from '../../contexts/ThemeSkinContext'
 import { useChorePermissions } from '../../hooks/useChorePermissions'
 import { useDescriptionHtml } from '../../hooks/useDescriptionHtml'
+import { useRichTextLinkClick } from '../../hooks/useExternalLinkOpener'
 import { usePendingCommands } from '../../hooks/usePendingCommands'
 import { useChore, useChoreHistory } from '../../queries/ChoreQueries.jsx'
 import {
@@ -68,10 +69,7 @@ import {
 } from '../../utils/ChoreSummary'
 import { getTextColorFromBackgroundColor } from '../../utils/Colors.jsx'
 import { commandQueue, CommandType } from '../../utils/CommandQueue'
-import {
-  getFirstLink,
-  splitTextAtFirstLink,
-} from '../../utils/ExternalLinks.js'
+import { getChoreLinks } from '../../utils/ExternalLinks.js'
 import {
   ApproveChore,
   ArchiveChore,
@@ -170,16 +168,14 @@ const ChoreView = () => {
   const descriptionHtml = useDescriptionHtml(chore?.description || '', {
     choreId: chore?.id,
   })
-  const { after: titleAfterLink, before: titleBeforeLink } =
-    splitTextAtFirstLink(chore.name)
+  // fork alexdev: every link of the task (title and description, anchor
+  // text kept), each with open and copy; description links use the allowlist.
+  const {
+    links: externalLinks,
+    title: { after: titleAfterLink, before: titleBeforeLink },
+  } = getChoreLinks(chore)
   const displayName = `${titleBeforeLink}${titleAfterLink}`.trim()
-  const externalLinks = [
-    ...new Map(
-      [getFirstLink(chore.name), getFirstLink(chore.description)]
-        .filter(Boolean)
-        .map(item => [item.href, item]),
-    ).values(),
-  ]
+  const handleRichTextClick = useRichTextLinkClick()
   const notesHtml = useDescriptionHtml(chore?.notes || '', {
     choreId: chore?.id,
   })
@@ -914,6 +910,7 @@ const ChoreView = () => {
               link={item}
               size='md'
               iconSize='inherit'
+              showCopy
               sx={{
                 maxWidth: '100%',
                 '& .MuiChip-label': { whiteSpace: 'nowrap' },
@@ -1156,6 +1153,7 @@ const ChoreView = () => {
                         whiteSpace: 'pre-wrap',
                         wordBreak: 'break-word',
                       }}
+                      onClick={handleRichTextClick}
                       dangerouslySetInnerHTML={{ __html: descriptionHtml }}
                     />
                   ) : (
@@ -1224,6 +1222,7 @@ const ChoreView = () => {
                         whiteSpace: 'pre-wrap',
                         wordBreak: 'break-word',
                       }}
+                      onClick={handleRichTextClick}
                       dangerouslySetInnerHTML={{ __html: notesHtml }}
                     />
                   ) : (

@@ -24,7 +24,9 @@ import {
 } from '@mui/joy'
 import { useTranslation } from 'react-i18next'
 
-import ExternalLinkChip from '../../components/common/ExternalLinkChip'
+import ExternalLinkChip, {
+  MoreLinksChip,
+} from '../../components/common/ExternalLinkChip'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { useThemeSkin } from '../../contexts/ThemeSkinContext'
 import { useChorePermissions } from '../../hooks/useChorePermissions'
@@ -36,10 +38,7 @@ import {
 } from '../../utils/ChoreCardHelpers.jsx'
 import { notInCompletionWindow } from '../../utils/Chores.jsx'
 import { getTextColorFromBackgroundColor } from '../../utils/Colors.jsx'
-import {
-  getFirstLink,
-  splitTextAtFirstLink,
-} from '../../utils/ExternalLinks.js'
+import { getChoreLinks, limitLinks } from '../../utils/ExternalLinks.js'
 import { visibleLabels } from '../../utils/Labels'
 import Priorities from '../../utils/Priorities'
 import ChoreActionMenu, {
@@ -105,14 +104,21 @@ const ChoreCard = ({
     return name
   }
   const displayName = getName(chore.name)
+  // fork alexdev: every link of the task, at most two shown here (the title
+  // one inline), the rest summarized as +N and listed in the details.
+  const { links: choreLinks, title: titleParts } = getChoreLinks(
+    chore,
+    displayName,
+  )
   const {
     after: titleAfterLink,
     before: titleBeforeLink,
     link: titleLink,
-  } = splitTextAtFirstLink(displayName)
-  const descriptionLink = getFirstLink(chore.description)
-  const showDescriptionLink =
-    descriptionLink && descriptionLink.href !== titleLink?.href
+  } = titleParts
+  const { hidden: hiddenLinkCount, visible: descriptionLinks } = limitLinks(
+    choreLinks.filter(item => item.href !== titleLink?.href),
+    titleLink ? 1 : 2,
+  )
 
   return (
     <Box
@@ -330,9 +336,10 @@ const ChoreCard = ({
                         {chore.points}
                       </Chip>
                     )}
-                    {showDescriptionLink && (
+                    {descriptionLinks.map(item => (
                       <ExternalLinkChip
-                        link={descriptionLink}
+                        key={item.href}
+                        link={item}
                         size='md'
                         iconSize={16}
                         sx={{
@@ -342,7 +349,11 @@ const ChoreCard = ({
                           zIndex: 1,
                         }}
                       />
-                    )}
+                    ))}
+                    <MoreLinksChip
+                      count={hiddenLinkCount}
+                      sx={{ position: 'relative', mr: 0.5, top: 2 }}
+                    />
                     {visibleLabels(chore.labelsV2).map((l, index) => {
                       return (
                         <div

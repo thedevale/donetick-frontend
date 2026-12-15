@@ -13,7 +13,9 @@ import {
 import { Box, Checkbox, Chip, IconButton, Typography } from '@mui/joy'
 import { useTranslation } from 'react-i18next'
 
-import ExternalLinkChip from '../../components/common/ExternalLinkChip'
+import ExternalLinkChip, {
+  MoreLinksChip,
+} from '../../components/common/ExternalLinkChip'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { useThemeSkin } from '../../contexts/ThemeSkinContext'
 import { useChorePermissions } from '../../hooks/useChorePermissions'
@@ -28,10 +30,7 @@ import {
   getPriorityColor,
   getTextColorFromBackgroundColor,
 } from '../../utils/Colors.jsx'
-import {
-  getFirstLink,
-  splitTextAtFirstLink,
-} from '../../utils/ExternalLinks.js'
+import { getChoreLinks, limitLinks } from '../../utils/ExternalLinks.js'
 import { visibleLabels as getVisibleLabels } from '../../utils/Labels'
 import ChoreActionMenu, {
   ChoreActionMenuTrigger,
@@ -125,14 +124,21 @@ const CompactChoreCard = ({
 
     return parts.join(' • ')
   }
+  // fork alexdev: every link of the task, at most two shown here (the title
+  // one inline), the rest summarized as +N and listed in the details.
+  const { links: choreLinks, title: titleParts } = getChoreLinks(
+    chore,
+    chore.name,
+  )
   const {
     after: titleAfterLink,
     before: titleBeforeLink,
     link: titleLink,
-  } = splitTextAtFirstLink(chore.name)
-  const descriptionLink = getFirstLink(chore.description)
-  const showDescriptionLink =
-    descriptionLink && descriptionLink.href !== titleLink?.href
+  } = titleParts
+  const { hidden: hiddenLinkCount, visible: descriptionLinks } = limitLinks(
+    choreLinks.filter(item => item.href !== titleLink?.href),
+    titleLink ? 1 : 2,
+  )
   const showLeadingSlot = showActions || isMultiSelectMode || isDragging
   const showTrailingSlot = showActions && !isMultiSelectMode
   const publicLabels = getVisibleLabels(chore.labelsV2)
@@ -493,13 +499,18 @@ const CompactChoreCard = ({
             {formatMetadata()}
           </Typography>
 
-          {showDescriptionLink && (
+          {descriptionLinks.map(item => (
             <ExternalLinkChip
-              link={descriptionLink}
+              key={item.href}
+              link={item}
               iconSize={13}
               sx={{ ml: 0.5, maxWidth: 140, flexShrink: 0 }}
             />
-          )}
+          ))}
+          <MoreLinksChip
+            count={hiddenLinkCount}
+            sx={{ ml: 0.5, height: 20, fontSize: 11 }}
+          />
 
           {/* Labels - show only a couple and summarize the rest with +N */}
           {visibleLabels.map(l => (

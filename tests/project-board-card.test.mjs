@@ -5,6 +5,16 @@ import vm from 'node:vm'
 
 import { transformSync } from '@swc/core'
 
+import {
+  loadChoreAccess,
+  loadExternalLinks,
+  loadSource,
+} from './support/load-source.mjs'
+
+const choreAccess = loadChoreAccess()
+const externalLinks = loadExternalLinks()
+const labelsModule = loadSource('src/utils/Labels.js')
+
 const element = (type, props) => ({ type, props })
 const components = new Proxy({}, { get: (_, name) => name })
 
@@ -13,6 +23,7 @@ function render(overrides = {}, options = {}) {
   const selections = []
   const menus = []
   const filters = []
+  const links = []
   const modules = {
     react: { memo: component => component },
     'react/jsx-runtime': { jsx: element, jsxs: element },
@@ -42,9 +53,29 @@ function render(overrides = {}, options = {}) {
     '../../../utils/Chores': {
       notInCompletionWindow: () => options.outsideWindow,
     },
-    '../../../utils/ExternalLinks': {
-      splitTextAtFirstHttpUrl: name => ({ before: name, after: '', url: null }),
-      getFirstHttpUrl: () => null,
+    // fork alexdev: real link and permission rules, stubbed opener.
+    '../../../utils/ExternalLinks': externalLinks,
+    '../../../components/common/ExternalLinkChip': {
+      LinkTypeIcon: 'LinkTypeIcon',
+    },
+    '../../../hooks/useExternalLinkOpener': {
+      useExternalLinkOpener: () => ({
+        copyLink: link => links.push(['copy', link.href]),
+        openLink: link => links.push(['open', link.href]),
+      }),
+    },
+    '../../components/ChoreStatusChip': {
+      default: 'ChoreStatusChip',
+      __esModule: true,
+    },
+    '../../../utils/Labels': labelsModule,
+    '../../../hooks/useChorePermissions': {
+      useChorePermissions: chore =>
+        choreAccess.getChorePermissions(
+          chore,
+          options.impersonatedUser?.userId || 5,
+          options.members || [],
+        ),
     },
     '../../components/ChoreActionMenu': {
       ChoreActionMenuTrigger: 'MenuTrigger',

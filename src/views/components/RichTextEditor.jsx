@@ -33,6 +33,13 @@ class DtImageBlot extends ImageBlot {
 DtImageBlot.blotName = 'image'
 DtImageBlot.tagName = 'img'
 Quill.register(DtImageBlot, true)
+
+// fork alexdev: keep AnyType deep links when a description is edited; Quill
+// would otherwise rewrite their href to about:blank on load and save.
+const LinkFormat = Quill.import('formats/link')
+if (!LinkFormat.PROTOCOL_WHITELIST.includes('anytype')) {
+  LinkFormat.PROTOCOL_WHITELIST = [...LinkFormat.PROTOCOL_WHITELIST, 'anytype']
+}
 import './RichTextEditor.css'
 
 import {
@@ -46,6 +53,7 @@ import { useTranslation } from 'react-i18next'
 
 import { PAYWALL_REASON, usePaywall } from '../../contexts/PaywallContext'
 import { useDescriptionHtml } from '../../hooks/useDescriptionHtml'
+import { useRichTextLinkClick } from '../../hooks/useExternalLinkOpener'
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { apiClient } from '../../utils/ApiClient'
@@ -70,6 +78,8 @@ const RichTextEditor = forwardRef(
     const { showError } = useNotification()
     const { data: userProfile } = useUserProfile()
     const { showPaywall } = usePaywall()
+    // fork alexdev: read-only links go through the link allowlist.
+    const handleLinkClick = useRichTextLinkClick()
     // Display-only HTML with expired image srcs swapped for cached/re-signed ones
     const displayHtml = useDescriptionHtml(value)
     const quillRef = useRef(null)
@@ -279,6 +289,7 @@ const RichTextEditor = forwardRef(
             boxShadow:
               'var(--joy-shadow-xs, 0px 1px 2px 0px rgba(16, 24, 40, 0.05))',
           }}
+          onClick={handleLinkClick}
           dangerouslySetInnerHTML={{ __html: displayHtml }}
         />
       )

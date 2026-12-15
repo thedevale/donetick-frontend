@@ -1106,5 +1106,14 @@
     "noteTitle": "Nota - {{choreName}}"
   },
   "tasksForDate": "Attività per {{date}}",
-  "createSuggestion": "Crea \"{{value}}\""
+  "createSuggestion": "Crea \"{{value}}\"",
+  "externalLinks": {
+    "copy": "Copia collegamento",
+    "copied": "Collegamento copiato",
+    "copyFailed": "Impossibile copiare il collegamento",
+    "appNotOpenedTitle": "{{app}} non si è aperto?",
+    "appNotOpenedMessage": "Se l'app non è installata su questo dispositivo, copia il collegamento e aprilo altrove.",
+    "more": "+{{count}}",
+    "moreTitle": "Altri {{count}} collegamenti nel dettaglio dell'attività"
+  }
 }
