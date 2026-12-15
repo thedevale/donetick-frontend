@@ -895,7 +895,7 @@
       "horizon": "Oltre l'orizzonte"
     },
     "pushTitle": "Invio a Google",
-    "pushHint": "Quando è acceso, Donetick crea e aggiorna i task nella lista \"{{list}}\" entro un minuto da ogni modifica. Le attività completate vengono spuntate su Google, quelle archiviate o escluse dai filtri vengono tolte.",
+    "pushHint": "Quando è acceso, Donetick crea e aggiorna i task nella lista \"{{list}}\" entro un minuto da ogni modifica. Le attività completate vengono spuntate su Google, quelle archiviate o escluse dai filtri vengono tolte. Se spunti un task su Google, l'attività viene completata anche in Donetick, tranne quelle che si chiudono solo dalla fonte: lì la spunta viene tolta.",
     "pushSwitch": "Invia le attività a Google Tasks",
     "pushOnTitle": "Accendere l'invio?",
     "pushOnMessage": "Le attività che passano i filtri verranno scritte nella lista \"{{list}}\" del tuo account Google. Se non l'hai ancora fatto, guarda prima l'anteprima.",

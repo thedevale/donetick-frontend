@@ -1371,7 +1371,7 @@
       "horizon": "Beyond the horizon"
     },
     "pushTitle": "Send to Google",
-    "pushHint": "When on, Donetick creates and updates the tasks in the \"{{list}}\" list within a minute of every change. Completed chores are ticked on Google; archived ones, or ones the filters leave out, are removed.",
+    "pushHint": "When on, Donetick creates and updates the tasks in the \"{{list}}\" list within a minute of every change. Completed chores are ticked on Google; archived ones, or ones the filters leave out, are removed. Ticking a task on Google completes the chore in Donetick too, except chores that close only from their source: there the tick is undone.",
     "pushSwitch": "Send chores to Google Tasks",
     "pushOnTitle": "Turn sending on?",
     "pushOnMessage": "The chores that pass the filters will be written to the \"{{list}}\" list of your Google account. If you have not yet, look at the preview first.",
