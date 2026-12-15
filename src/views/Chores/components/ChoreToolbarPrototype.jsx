@@ -76,6 +76,7 @@ import Priorities from '../../../utils/Priorities'
 import ProjectModal from '../../Modals/Inputs/ProjectModal'
 import CustomFilterChips from './CustomFilterChips'
 import FilterBuilderContent, {
+  AGENDA_OPTIONS,
   CHORE_STATUSES,
   conditionsToSelections,
   defaultSelections,
@@ -223,6 +224,7 @@ const ChoreToolbar = ({
       project: t('filterBuilder.project'),
       dueDate: t('filterBuilder.dueDate'),
       points: t('filterBuilder.points'),
+      plannedDate: t('filterBuilder.plannedDate'),
     }
 
     const typeLabel =
@@ -230,10 +232,12 @@ const ChoreToolbar = ({
     const prefix =
       condition.operator === 'isNot' ? t('filterBuilder.notPrefix') : ''
 
-    if (condition.type === 'dueDate') {
+    if (condition.type === 'dueDate' || condition.type === 'plannedDate') {
+      const optionKey =
+        condition.type === 'plannedDate' ? 'plannedDateOption' : 'dueDateOption'
       const describeDueDate = op =>
-        DUE_DATE_OPTIONS.some(o => o.value === op)
-          ? t(`filterBuilder.dueDateOption.${op}`)
+        [...DUE_DATE_OPTIONS, ...AGENDA_OPTIONS].some(o => o.value === op)
+          ? t(`filterBuilder.${optionKey}.${op}`)
           : t('filterBuilder.customDueDate.label')
       const dueDateLabel =
         condition.operator === 'anyOf'

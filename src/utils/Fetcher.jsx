@@ -1092,6 +1092,38 @@ const DisconnectGoogleTasks = () =>
     headers: HEADERS(),
   })
 
+// fork alexdev: chore groups gather chores in the list; each chore keeps its
+// own dates, history and completion.
+const GetChoreGroups = () =>
+  Fetch(`/chore-groups`, { method: 'GET', headers: HEADERS() })
+
+const CreateChoreGroup = group =>
+  ActionFetch(`/chore-groups`, {
+    method: 'POST',
+    headers: HEADERS(),
+    body: JSON.stringify(group),
+  })
+
+const UpdateChoreGroup = (groupId, changes) =>
+  ActionFetch(`/chore-groups/${groupId}`, {
+    method: 'PUT',
+    headers: HEADERS(),
+    body: JSON.stringify(changes),
+  })
+
+const DeleteChoreGroup = groupId =>
+  ActionFetch(`/chore-groups/${groupId}`, {
+    method: 'DELETE',
+    headers: HEADERS(),
+  })
+
+const AssignChoreGroup = (choreIds, groupId) =>
+  ActionFetch(`/chore-groups/assign`, {
+    method: 'POST',
+    headers: HEADERS(),
+    body: JSON.stringify({ choreIds, groupId }),
+  })
+
 const SyncGoogleTasks = () =>
   ActionFetch(`/integrations/google-tasks/sync`, {
     method: 'POST',
@@ -1274,6 +1306,7 @@ export {
   ApproveChore,
   ApproveRedemption,
   ArchiveChore,
+  AssignChoreGroup,
   CancelSubscription,
   ChangePassword,
   CheckUserDeletion,
@@ -1287,6 +1320,7 @@ export {
   CreateChildUser,
   CreateChore,
   createChore,
+  CreateChoreGroup,
   CreateFilter,
   CreateLabel,
   CreateLongLiveToken,
@@ -1298,6 +1332,7 @@ export {
   DeleteChildUser,
   DeleteChore,
   DeleteChoreAttachment,
+  DeleteChoreGroup,
   DeleteChoreHistory,
   DeleteCircleMember,
   DeleteDraftAttachment,
@@ -1322,6 +1357,7 @@ export {
   GetChildUsers,
   GetChoreAttachments,
   GetChoreByID,
+  GetChoreGroups,
   GetChoreHistory,
   GetChores,
   GetChoresHistory,
@@ -1393,6 +1429,7 @@ export {
   UpdateAPIToken,
   UpdateChildPassword,
   UpdateChoreAssignee,
+  UpdateChoreGroup,
   UpdateChoreHistory,
   UpdateChorePriority,
   UpdateDeviceActivity,

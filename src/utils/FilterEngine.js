@@ -1,3 +1,4 @@
+import { isForThisWeek, isForToday, plannedDay } from './ChoreAgenda.js'
 import { customDueDateBounds } from './CustomDueDate.js'
 
 /**
@@ -32,6 +33,9 @@ export const evaluateCondition = (chore, condition, context = {}) => {
 
     case 'dueDate':
       return evaluateDueDate(chore, operator, value)
+
+    case 'plannedDate':
+      return evaluatePlannedDate(chore, operator, value)
 
     case 'label':
       return evaluateLabel(chore, operator, value)
@@ -161,6 +165,10 @@ const evaluateDueDate = (chore, operator, value) => {
     )
   }
 
+  // fork alexdev: the Today and This week views count the planned day too.
+  if (operator === 'isForToday') return isForToday(chore)
+  if (operator === 'isForThisWeek') return isForThisWeek(chore)
+
   // Handle "no due date" case
   if (operator === 'hasNoDueDate') {
     return nextDueDate === null || nextDueDate === undefined
@@ -221,6 +229,67 @@ const evaluateDueDate = (chore, operator, value) => {
       return dueDate >= new Date(start) && dueDate <= new Date(end)
     }
 
+    default:
+      return false
+  }
+}
+
+/**
+ * fork alexdev: the planned day (a local calendar day), with the due-date
+ * operators. isOverdue means planned before today.
+ */
+const evaluatePlannedDate = (chore, operator, value) => {
+  if (operator === 'anyOf') {
+    const operators = Array.isArray(value) ? value : [value]
+    return operators.some(op =>
+      typeof op === 'string'
+        ? evaluatePlannedDate(chore, op, null)
+        : op && evaluatePlannedDate(chore, op.operator, op.value),
+    )
+  }
+  const planned = plannedDay(chore)
+  if (operator === 'hasNoDueDate') return planned === null
+  if (operator === 'hasDueDate') return planned !== null
+  if (!planned) return false
+
+  const now = new Date()
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const inDays = days => {
+    const day = new Date(today)
+    day.setDate(day.getDate() + days)
+    return day
+  }
+  const asDay = target => {
+    const date = target === 'today' ? today : new Date(target)
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate())
+  }
+
+  switch (operator) {
+    case 'custom': {
+      const bounds = customDueDateBounds(value)
+      return bounds !== null && planned >= bounds[0] && planned < bounds[1]
+    }
+    case 'isOverdue':
+      return planned < today
+    case 'isDueToday':
+      return planned.getTime() === today.getTime()
+    case 'isDueTomorrow':
+      return planned.getTime() === inDays(1).getTime()
+    case 'isDueThisWeek':
+      return planned >= today && planned < inDays(7)
+    case 'isDueThisMonth':
+      return (
+        planned.getMonth() === today.getMonth() &&
+        planned.getFullYear() === today.getFullYear()
+      )
+    case 'before':
+      return planned < asDay(value)
+    case 'after':
+      return planned > asDay(value)
+    case 'between': {
+      const [start, end] = value
+      return planned >= asDay(start) && planned <= asDay(end)
+    }
     default:
       return false
   }

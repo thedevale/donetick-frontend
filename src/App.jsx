@@ -36,6 +36,7 @@ import { useSyncOnReconnect } from './hooks/useSyncOnReconnect'
 import { useResource } from './queries/ResourceQueries'
 import { GlobalSearchProvider } from './search/GlobalSearchContext'
 import { recordRoute } from './service/DiagnosticsSession'
+import ChoreGroupPickerModal from './views/components/ChoreGroupPickerModal'
 import NetworkBanner from './views/components/NetworkBanner'
 
 const add = className => {
@@ -196,6 +197,8 @@ const AppContent = () => {
       <div>
         <ImpersonateUserProvider>
           <TimezonePrompt />
+          {/* fork alexdev: the one "Move to a group" dialog */}
+          <ChoreGroupPickerModal />
           <NavBarTitleProvider>
             <GlobalQuickAdd>
               <Box

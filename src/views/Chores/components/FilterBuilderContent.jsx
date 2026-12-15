@@ -1,6 +1,7 @@
 import {
   CalendarMonth,
   Check,
+  EventAvailable,
   FolderOpen,
   HowToReg,
   Label,
@@ -29,6 +30,14 @@ export const DUE_DATE_OPTIONS = [
   { value: 'hasDueDate', color: 'neutral' },
 ]
 
+// fork alexdev: the planned day takes the same date options, and the due
+// date two more that count the planned day too (the Today and Week views).
+export const DATE_TYPES = ['dueDate', 'plannedDate']
+export const AGENDA_OPTIONS = [
+  { value: 'isForToday', color: 'warning' },
+  { value: 'isForThisWeek', color: 'primary' },
+]
+
 export const POINTS_OPERATORS = [
   { value: 'greaterThan', label: '>' },
   { value: 'greaterThanOrEqual', label: '>=' },
@@ -52,6 +61,10 @@ export const defaultSelections = () => ({
   label: { operator: 'is', values: [] },
   project: { operator: 'is', values: [] },
   dueDate: { operators: [], custom: { mode: 'relative', start: 0, end: 14 } },
+  plannedDate: {
+    operators: [],
+    custom: { mode: 'relative', start: 0, end: 14 },
+  },
   points: { operator: 'greaterThan', value: 0, active: false },
 })
 
@@ -59,20 +72,20 @@ export const conditionsToSelections = conditions => {
   const sel = defaultSelections()
   if (!conditions) return sel
   conditions.forEach(c => {
-    if (c.type === 'dueDate') {
+    if (DATE_TYPES.includes(c.type)) {
       // Filters saved before multi-select carry a single operator.
       const entries =
         c.operator === 'anyOf'
           ? (Array.isArray(c.value) ? c.value : [c.value]).filter(Boolean)
           : [{ operator: c.operator, value: c.value }]
-      sel.dueDate = {
-        ...sel.dueDate,
+      sel[c.type] = {
+        ...sel[c.type],
         operators: entries
           .map(entry => (typeof entry === 'string' ? entry : entry.operator))
           .filter(Boolean),
         custom:
           entries.find(entry => entry?.operator === 'custom')?.value ??
-          sel.dueDate.custom,
+          sel[c.type].custom,
       }
     } else if (c.type === 'points') {
       sel.points = { operator: c.operator, value: c.value ?? 0, active: true }
@@ -103,25 +116,22 @@ export const selectionsToConditions = selections => {
       }
     },
   )
-  const dueDateOperators = (selections.dueDate.operators || []).map(operator =>
-    operator === 'custom'
-      ? { operator, value: selections.dueDate.custom }
-      : operator,
-  )
-  if (dueDateOperators.length === 1) {
-    // Preserve compatibility with filters predating `anyOf`.
-    conditions.push({
-      type: 'dueDate',
-      operator: dueDateOperators[0].operator ?? dueDateOperators[0],
-      value: dueDateOperators[0].value ?? null,
-    })
-  } else if (dueDateOperators.length > 1) {
-    conditions.push({
-      type: 'dueDate',
-      operator: 'anyOf',
-      value: dueDateOperators,
-    })
-  }
+  DATE_TYPES.forEach(type => {
+    const selection = selections[type] || defaultSelections()[type]
+    const operators = (selection.operators || []).map(operator =>
+      operator === 'custom' ? { operator, value: selection.custom } : operator,
+    )
+    if (operators.length === 1) {
+      // Preserve compatibility with filters predating `anyOf`.
+      conditions.push({
+        type,
+        operator: operators[0].operator ?? operators[0],
+        value: operators[0].value ?? null,
+      })
+    } else if (operators.length > 1) {
+      conditions.push({ type, operator: 'anyOf', value: operators })
+    }
+  })
   if (selections.points.active) {
     conditions.push({
       type: 'points',
@@ -216,9 +226,22 @@ const FilterBuilderContent = ({
       type: 'dueDate',
       icon: CalendarMonth,
       label: t('filterBuilder.dueDate'),
-      options: [...DUE_DATE_OPTIONS, { value: 'custom' }].map(option => ({
+      options: [
+        ...AGENDA_OPTIONS,
+        ...DUE_DATE_OPTIONS,
+        { value: 'custom' },
+      ].map(option => ({
         ...option,
         label: t(`filterBuilder.dueDateOption.${option.value}`),
+      })),
+    },
+    {
+      type: 'plannedDate',
+      icon: EventAvailable,
+      label: t('filterBuilder.plannedDate'),
+      options: [...DUE_DATE_OPTIONS, { value: 'custom' }].map(option => ({
+        ...option,
+        label: t(`filterBuilder.plannedDateOption.${option.value}`),
       })),
     },
     {
@@ -263,13 +286,14 @@ const FilterBuilderContent = ({
     },
   ]
 
-  const toggleDueDate = operator =>
+  const toggleDueDate = (type, operator) =>
     onSelectionsChange(prev => {
-      const current = prev.dueDate.operators || []
+      const previous = prev[type] || defaultSelections()[type]
+      const current = previous.operators || []
       return {
         ...prev,
-        dueDate: {
-          ...prev.dueDate,
+        [type]: {
+          ...previous,
           operators: current.includes(operator)
             ? current.filter(value => value !== operator)
             : [...current, operator],
@@ -283,8 +307,8 @@ const FilterBuilderContent = ({
         .filter(section => section.visible !== false)
         .map(section => {
           const { options, type } = section
-          const isDueDate = type === 'dueDate'
-          const selection = selections[type]
+          const isDueDate = DATE_TYPES.includes(type)
+          const selection = selections[type] || defaultSelections()[type]
           const selected =
             (isDueDate ? selection.operators : selection.values) || []
           const summary = selected
@@ -330,7 +354,7 @@ const FilterBuilderContent = ({
                       }
                       onClick={() =>
                         isDueDate
-                          ? toggleDueDate(option.value)
+                          ? toggleDueDate(type, option.value)
                           : toggleValue(type, option.value)
                       }
                       slotProps={{ action: { 'aria-pressed': isSelected } }}
@@ -347,7 +371,7 @@ const FilterBuilderContent = ({
                   onChange={custom =>
                     onSelectionsChange(prev => ({
                       ...prev,
-                      dueDate: { ...prev.dueDate, custom },
+                      [type]: { ...prev[type], custom },
                     }))
                   }
                 />

@@ -28,6 +28,7 @@ import {
   ViewColumn,
   WbSunny,
   Weekend,
+  Workspaces,
 } from '@mui/icons-material'
 import { Avatar, Chip, IconButton, ListItemDecorator } from '@mui/joy'
 import { useEffect, useState } from 'react'
@@ -36,6 +37,7 @@ import { useNavigate } from 'react-router-dom'
 
 import ActionMenu from '../../components/common/ActionMenu'
 import { useChorePermissions } from '../../hooks/useChorePermissions'
+import { openChoreGroupPicker } from '../../utils/ChoreGroupPicker'
 import { notInCompletionWindow } from '../../utils/Chores'
 import LABEL_COLORS, {
   getTextColorFromBackgroundColor,
@@ -98,7 +100,14 @@ const ChoreActionMenu = ({
       ? ['skip']
       : []),
     ...(!permissions.edit
-      ? ['edit', 'schedule', 'priority', 'moveToProject', 'moveToSection']
+      ? [
+          'edit',
+          'schedule',
+          'priority',
+          'moveToProject',
+          'moveToSection',
+          'moveToGroup',
+        ]
       : []),
     ...(!permissions.edit ? ['delete'] : []),
     ...(!permissions.archive ? ['archive'] : []),
@@ -368,6 +377,13 @@ const ChoreActionMenu = ({
       label: t('actionMenu.moveToSection'),
       panel: 'section',
       endDecorator: <ChevronRight fontSize='small' />,
+    },
+    // fork alexdev: chore groups, through the one dialog mounted in App.
+    chore?.id && {
+      key: 'moveToGroup',
+      icon: <Workspaces />,
+      label: t('groups.moveToGroup'),
+      onClick: () => openChoreGroupPicker([chore.id], chore.groupId),
     },
     { key: 'divider-utilities', type: 'divider' },
     isOfficialInstance && {

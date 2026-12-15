@@ -101,8 +101,11 @@ const AdvancedFilterBuilder = ({
       return
     }
     if (
-      selections.dueDate.operators.includes('custom') &&
-      !customDueDateBounds(selections.dueDate.custom)
+      ['dueDate', 'plannedDate'].some(
+        type =>
+          selections[type]?.operators?.includes('custom') &&
+          !customDueDateBounds(selections[type].custom),
+      )
     ) {
       setError(t('chores:filterBuilder.customDueDate.invalid'))
       return

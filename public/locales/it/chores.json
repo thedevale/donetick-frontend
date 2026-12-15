@@ -1010,7 +1010,9 @@
       "isDueThisWeek": "Questa settimana",
       "isDueThisMonth": "Questo mese",
       "hasNoDueDate": "Senza scadenza",
-      "hasDueDate": "Con scadenza"
+      "hasDueDate": "Con scadenza",
+      "isForToday": "Oggi (pianificate, scadute o in scadenza)",
+      "isForThisWeek": "Settimana (pianificate o in scadenza)"
     },
     "status": {
       "0": "Attiva",
@@ -1038,7 +1040,18 @@
     "customDueDate": {
       "label": "Personalizzata"
     },
-    "clear": "Cancella"
+    "clear": "Cancella",
+    "plannedDate": "Pianificazione",
+    "plannedDateOption": {
+      "isOverdue": "Pianificate prima di oggi",
+      "isDueToday": "Pianificate oggi",
+      "isDueTomorrow": "Pianificate domani",
+      "isDueThisWeek": "Pianificate questa settimana",
+      "isDueThisMonth": "Pianificate questo mese",
+      "hasNoDueDate": "Senza pianificazione",
+      "hasDueDate": "Con pianificazione",
+      "custom": "Intervallo personalizzato"
+    }
   },
   "empty": {
     "errorTitle": "Impossibile raggiungere Donetick",
@@ -1177,5 +1190,41 @@
       "error": "Errore di sincronizzazione",
       "stale": "Non aggiornata"
     }
+  },
+  "groups": {
+    "groupList": "Raggruppa",
+    "expandAll": "Espandi tutti",
+    "collapseAll": "Comprimi tutti",
+    "moveToGroup": "Sposta in un gruppo",
+    "moveTitle_one": "Sposta in un gruppo",
+    "moveTitle_other": "Sposta {{count}} attività in un gruppo",
+    "moveHint": "Cambia solo il gruppo: scadenze, pianificazione, cronologia e completamento restano come sono.",
+    "move": "Sposta",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "newGroup": "Nuovo gruppo…",
+    "newGroupPlaceholder": "Nome del gruppo",
+    "noGroup": "Nessun gruppo",
+    "counts": "{{open}} aperte · {{completed}} completate",
+    "movedTitle": "Spostata nel gruppo",
+    "removedTitle": "Tolta dal gruppo",
+    "movedMessage_one": "Un'attività aggiornata.",
+    "movedMessage_other": "{{count}} attività aggiornate.",
+    "moveFailed": "Spostamento non riuscito",
+    "createFailed": "Gruppo non creato",
+    "saveFailed": "Modifica non riuscita",
+    "open_one": "{{count}} aperta",
+    "open_other": "{{count}} aperte",
+    "overdue_one": "{{count}} arretrata",
+    "overdue_other": "{{count}} arretrate",
+    "completed_one": "{{count}} completata",
+    "completed_other": "{{count}} completate",
+    "nextPlanned": "Pianificata {{date}}",
+    "nextDue": "Scade {{date}}",
+    "menu": "Azioni del gruppo",
+    "rename": "Rinomina gruppo",
+    "delete": "Elimina gruppo",
+    "deleteTitle": "Eliminare il gruppo «{{name}}»?",
+    "deleteMessage": "Le attività restano tutte, con scadenze, cronologia e completamenti: escono solo dal gruppo."
   }
 }

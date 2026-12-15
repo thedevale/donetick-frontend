@@ -37,10 +37,19 @@ import { useNavBarTitle } from '../../contexts/NavBarTitleContext'
 import { TEMPLATE_ENTRY_POINT } from '../../data/taskTemplates'
 import { useFilter } from '../../hooks/useFilter'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
+import { useChoreGroups } from '../../queries/ChoreGroupQueries'
 import { useChores } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { consumePendingShare } from '../../service/ShareTargetService'
+import { isForThisWeek, isForToday } from '../../utils/ChoreAgenda'
+import { openChoreGroupPicker } from '../../utils/ChoreGroupPicker'
+import {
+  groupSections,
+  itemChores,
+  readGroupPrefs,
+  writeGroupPrefs,
+} from '../../utils/ChoreGroups'
 import {
   ChoreFilters,
   ChoresGrouper,
@@ -62,12 +71,14 @@ import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import ProjectBoard from '../Projects/projectLayout/ProjectBoard.jsx'
 import { useProjects, useProjectSections } from '../Projects/ProjectQueries.js'
 import ChoreListView from './ChoreListView.jsx'
+import ChoreGroupsBar from './components/ChoreGroupsBar'
 import ChoreModals from './components/ChoreModals'
 import ChoreToolbar from './components/ChoreToolbarPrototype'
 import {
   conditionsToSelections,
   selectionsToConditions,
 } from './components/FilterBuilderContent'
+import GroupedChoreList from './components/GroupedChoreList'
 import MultiSelectToolbar from './components/MultiSelectToolbar'
 import { useChoreActions } from './hooks/useChoreActions'
 import { useChoreFilters } from './hooks/useChoreFilters'
@@ -188,6 +199,32 @@ const MyChores = () => {
       return {}
     }
   })
+  // fork alexdev: chore groups — on/off and which groups are open, per user.
+  const choresVersion = useMemo(() => {
+    const list = choresData?.res || []
+    let latest = ''
+    for (const chore of list) {
+      if (chore.updatedAt && chore.updatedAt > latest) latest = chore.updatedAt
+    }
+    return `${list.length}:${latest}`
+  }, [choresData?.res])
+  const { data: choreGroups = [] } = useChoreGroups(true, choresVersion)
+  const groupPrefsUserId = impersonatedUser?.userId || userProfile?.id
+  const [groupPrefs, setGroupPrefs] = useState(() =>
+    readGroupPrefs(localStorage, groupPrefsUserId),
+  )
+  useEffect(() => {
+    setGroupPrefs(readGroupPrefs(localStorage, groupPrefsUserId))
+  }, [groupPrefsUserId])
+  const updateGroupPrefs = useCallback(
+    change =>
+      setGroupPrefs(prev => {
+        const next = typeof change === 'function' ? change(prev) : change
+        writeGroupPrefs(localStorage, groupPrefsUserId, next)
+        return next
+      }),
+    [groupPrefsUserId],
+  )
   // Last `filterId` we saw in the URL, so the URL → filter-state effect can tell
   // a real URL change from its own write-back.
   const lastUrlFilterIdRef = useRef(null)
@@ -427,14 +464,11 @@ const MyChores = () => {
           switch (value) {
             case 'Overdue':
               return d !== null && d < now
+            // fork alexdev: planned day and due date together.
             case 'Due today':
-              return d !== null && d.toDateString() === now.toDateString()
+              return isForToday(item, now)
             case 'Due in week':
-              return (
-                d !== null &&
-                d < new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000) &&
-                d > now
-              )
+              return isForThisWeek(item, now)
             case 'Due Later':
               return (
                 d !== null && d > new Date(now.getTime() + 24 * 60 * 60 * 1000)
@@ -552,6 +586,57 @@ const MyChores = () => {
     impersonatedUser?.userId,
     userProfile?.id,
   ])
+
+  // fork alexdev: the filters ran on single chores above; groups only gather
+  // what is left, and a group without chores in the list is not shown.
+  const groupedSections = useMemo(
+    () =>
+      groupSections(choreSections, choreGroups, {
+        enabled: groupPrefs.enabled,
+      }),
+    [choreSections, choreGroups, groupPrefs.enabled],
+  )
+  const listedGroupIds = useMemo(
+    () =>
+      groupedSections.flatMap(section =>
+        section.items
+          .filter(item => item.type === 'group')
+          .map(item => item.group.id),
+      ),
+    [groupedSections],
+  )
+  const hasGroupsInList = useMemo(
+    () =>
+      choreGroups.length > 0 &&
+      choreSections.some(section =>
+        section.content.some(chore =>
+          choreGroups.some(group => group.id === chore.groupId),
+        ),
+      ),
+    [choreGroups, choreSections],
+  )
+  const toggleGroup = useCallback(
+    groupId =>
+      updateGroupPrefs(prev => {
+        const expanded = { ...prev.expanded }
+        if (expanded[groupId]) delete expanded[groupId]
+        else expanded[groupId] = true
+        return { ...prev, expanded }
+      }),
+    [updateGroupPrefs],
+  )
+  const setAllGroups = useCallback(
+    open =>
+      updateGroupPrefs(prev => {
+        const expanded = { ...prev.expanded }
+        for (const id of listedGroupIds) {
+          if (open) expanded[id] = true
+          else delete expanded[id]
+        }
+        return { ...prev, expanded }
+      }),
+    [listedGroupIds, updateGroupPrefs],
+  )
 
   useEffect(() => {
     if (userProfile?.id && choresData?.res) {
@@ -1275,6 +1360,7 @@ const MyChores = () => {
           onArchive={handleBulkArchive}
           onDelete={handleBulkDelete}
           onMoveToProject={handleBulkMoveToProject}
+          onMoveToGroup={() => openChoreGroupPicker([...selectedChores])}
           onMoveToSection={
             isProjectWorkflowView ? handleBulkMoveToSection : undefined
           }
@@ -1506,10 +1592,23 @@ const MyChores = () => {
             )}
           </>
         )}
+        {searchTerm.length === 0 && isListView && hasGroupsInList && (
+          <ChoreGroupsBar
+            enabled={groupPrefs.enabled}
+            onToggleEnabled={() =>
+              updateGroupPrefs(prev => ({ ...prev, enabled: !prev.enabled }))
+            }
+            canExpand={groupPrefs.enabled && listedGroupIds.length > 0}
+            onExpandAll={() => setAllGroups(true)}
+            onCollapseAll={() => setAllGroups(false)}
+          />
+        )}
         {searchTerm.length === 0 && isListView && (
           <AccordionGroup transition='0.2s ease' disableDivider>
-            {choreSections.map((section, index) => {
-              if (section.content.length === 0) return null
+            {groupedSections.map((section, index) => {
+              if (section.items.length === 0) return null
+              // What this section shows, group members included.
+              const sectionChores = itemChores(section.items)
               return (
                 <Accordion
                   key={section.name + index}
@@ -1521,11 +1620,11 @@ const MyChores = () => {
                 >
                   <Divider orientation='horizontal'>
                     {(() => {
-                      const sectionSelectedCount = section.content.filter(
-                        chore => selectedChores.has(chore.id),
+                      const sectionSelectedCount = sectionChores.filter(chore =>
+                        selectedChores.has(chore.id),
                       ).length
                       const allSelected =
-                        sectionSelectedCount === section.content.length
+                        sectionSelectedCount === sectionChores.length
                       const partiallySelected =
                         sectionSelectedCount > 0 && !allSelected
                       return (
@@ -1548,12 +1647,12 @@ const MyChores = () => {
                               }
                               tabIndex={0}
                               onClick={() =>
-                                toggleSectionSelection(section.content)
+                                toggleSectionSelection(sectionChores)
                               }
                               onKeyDown={e => {
                                 if (e.key === 'Enter' || e.key === ' ') {
                                   e.preventDefault()
-                                  toggleSectionSelection(section.content)
+                                  toggleSectionSelection(sectionChores)
                                 }
                               }}
                               title={t('archived.selectSectionTitle')}
@@ -1624,7 +1723,7 @@ const MyChores = () => {
                             }
                             startDecorator={
                               <Chip color='primary' size='sm' variant='soft'>
-                                {section?.content?.length}
+                                {sectionChores.length}
                               </Chip>
                             }
                           >
@@ -1644,17 +1743,24 @@ const MyChores = () => {
                     }}
                   >
                     {openChoreSections[index] && (
-                      <ChoreListView
-                        chores={section.content}
-                        viewMode={viewMode}
-                        membersData={membersData}
-                        userLabels={userLabels}
-                        handleLabelFiltering={handleLabelFiltering}
-                        handleChoreAction={handleChoreAction}
-                        isMultiSelectMode={isMultiSelectMode}
-                        selectedChores={selectedChores}
-                        toggleChoreSelection={toggleChoreSelection}
-                        onLongPressChore={enterMultiSelectWithChore}
+                      <GroupedChoreList
+                        items={section.items}
+                        expanded={groupPrefs.expanded}
+                        onToggleGroup={toggleGroup}
+                        renderChores={chores => (
+                          <ChoreListView
+                            chores={chores}
+                            viewMode={viewMode}
+                            membersData={membersData}
+                            userLabels={userLabels}
+                            handleLabelFiltering={handleLabelFiltering}
+                            handleChoreAction={handleChoreAction}
+                            isMultiSelectMode={isMultiSelectMode}
+                            selectedChores={selectedChores}
+                            toggleChoreSelection={toggleChoreSelection}
+                            onLongPressChore={enterMultiSelectWithChore}
+                          />
+                        )}
                       />
                     )}
                   </AccordionDetails>

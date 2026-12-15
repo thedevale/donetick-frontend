@@ -1,0 +1,51 @@
+// fork alexdev: the "Today" and "This week" views look at both the due date
+// and the planned day (plannedDate, YYYY-MM-DD, a local calendar day).
+
+const PLANNED_DATE = /^\d{4}-\d{2}-\d{2}$/
+
+/** Local calendar day of a planned date, or null. */
+export const plannedDay = chore => {
+  const value = chore?.plannedDate
+  if (typeof value !== 'string' || !PLANNED_DATE.test(value)) return null
+  const [year, month, day] = value.split('-').map(Number)
+  const date = new Date(year, month - 1, day)
+  return date.getMonth() === month - 1 ? date : null
+}
+
+export const startOfDay = now =>
+  new Date(now.getFullYear(), now.getMonth(), now.getDate())
+
+const addDays = (day, days) => {
+  const next = new Date(day)
+  next.setDate(next.getDate() + days)
+  return next
+}
+
+const dueDate = chore =>
+  chore?.nextDueDate ? new Date(chore.nextDueDate) : null
+
+/** The due date has passed. */
+export const isOverdue = (chore, now = new Date()) => {
+  const due = dueDate(chore)
+  return due !== null && due < now
+}
+
+/** Today: planned for today, overdue, or due today. */
+export const isForToday = (chore, now = new Date()) => {
+  const today = startOfDay(now)
+  const planned = plannedDay(chore)
+  if (planned && planned.getTime() === today.getTime()) return true
+  const due = dueDate(chore)
+  if (!due) return false
+  return due < now || due.toDateString() === today.toDateString()
+}
+
+/** This week: planned or due between today and six days from now. */
+export const isForThisWeek = (chore, now = new Date()) => {
+  const today = startOfDay(now)
+  const end = addDays(today, 7)
+  const planned = plannedDay(chore)
+  if (planned && planned >= today && planned < end) return true
+  const due = dueDate(chore)
+  return due !== null && due >= today && due < end
+}

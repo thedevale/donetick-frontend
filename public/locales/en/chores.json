@@ -1240,7 +1240,9 @@
       "isDueThisMonth": "This Month",
       "hasNoDueDate": "No Due Date",
       "hasDueDate": "Has Due Date",
-      "custom": "Custom"
+      "custom": "Custom",
+      "isForToday": "Today (planned, overdue or due)",
+      "isForThisWeek": "This week (planned or due)"
     },
     "status": {
       "0": "Active",
@@ -1265,7 +1267,18 @@
     "project": "Project",
     "filterFallback": "Filter",
     "notPrefix": "Not ",
-    "clear": "Clear"
+    "clear": "Clear",
+    "plannedDate": "Planned date",
+    "plannedDateOption": {
+      "isOverdue": "Planned before today",
+      "isDueToday": "Planned today",
+      "isDueTomorrow": "Planned tomorrow",
+      "isDueThisWeek": "Planned this week",
+      "isDueThisMonth": "Planned this month",
+      "hasNoDueDate": "Not planned",
+      "hasDueDate": "Planned",
+      "custom": "Custom range"
+    }
   },
   "empty": {
     "errorTitle": "Can't reach Donetick",
@@ -1565,5 +1578,41 @@
       "error": "Sync error",
       "stale": "Out of date"
     }
+  },
+  "groups": {
+    "groupList": "Group",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "moveToGroup": "Move to a group",
+    "moveTitle_one": "Move to a group",
+    "moveTitle_other": "Move {{count}} tasks to a group",
+    "moveHint": "Only the group changes: due dates, planned days, history and completion stay as they are.",
+    "move": "Move",
+    "cancel": "Cancel",
+    "save": "Save",
+    "newGroup": "New group…",
+    "newGroupPlaceholder": "Group name",
+    "noGroup": "No group",
+    "counts": "{{open}} open · {{completed}} completed",
+    "movedTitle": "Moved to the group",
+    "removedTitle": "Taken out of the group",
+    "movedMessage_one": "One task updated.",
+    "movedMessage_other": "{{count}} tasks updated.",
+    "moveFailed": "Could not move",
+    "createFailed": "Group not created",
+    "saveFailed": "Could not save",
+    "open_one": "{{count}} open",
+    "open_other": "{{count}} open",
+    "overdue_one": "{{count}} overdue",
+    "overdue_other": "{{count}} overdue",
+    "completed_one": "{{count}} completed",
+    "completed_other": "{{count}} completed",
+    "nextPlanned": "Planned {{date}}",
+    "nextDue": "Due {{date}}",
+    "menu": "Group actions",
+    "rename": "Rename group",
+    "delete": "Delete group",
+    "deleteTitle": "Delete the group “{{name}}”?",
+    "deleteMessage": "All its tasks stay, with their due dates, history and completions: they only leave the group."
   }
 }

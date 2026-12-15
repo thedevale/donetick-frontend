@@ -16,6 +16,7 @@ import {
   SelectAll,
   SkipNext,
   ViewColumn,
+  Workspaces,
 } from '@mui/icons-material'
 import {
   Avatar,
@@ -279,6 +280,7 @@ const MultiSelectToolbar = ({
   onClear,
   onComplete,
   onDelete,
+  onMoveToGroup,
   onMoveToProject,
   onMoveToSection,
   onSelectAll,
@@ -1032,6 +1034,13 @@ const MultiSelectToolbar = ({
                   onClick={event => openPicker('section', event.currentTarget)}
                 />
               )}
+              {onMoveToGroup && (
+                <SheetRow
+                  icon={<Workspaces />}
+                  label={t('groups.moveToGroup')}
+                  onClick={runAndClose(onMoveToGroup)}
+                />
+              )}
               {/* Archive is reversible, so it reads as neutral. Delete is the
                   only irreversible action here and it sits last, alone, below a
                   divider — never a thumb's width from Complete. */}
@@ -1165,6 +1174,15 @@ const MultiSelectToolbar = ({
             </MenuItem>
           )}
 
+          {onMoveToGroup && (
+            <MenuItem onClick={runAndClose(onMoveToGroup)}>
+              <ListItemDecorator>
+                <Workspaces />
+              </ListItemDecorator>
+              <ListItemContent>{t('groups.moveToGroup')}</ListItemContent>
+            </MenuItem>
+          )}
+
           <Divider />
 
           {/* Archive is reversible, so it reads as neutral. Delete is the only
@@ -1242,6 +1260,7 @@ MultiSelectToolbar.propTypes = {
   onArchive: PropTypes.func,
   onClear: PropTypes.func,
   onComplete: PropTypes.func,
+  onMoveToGroup: PropTypes.func,
   onDelete: PropTypes.func,
   onMoveToProject: PropTypes.func,
   onMoveToSection: PropTypes.func,

@@ -10,6 +10,7 @@ import { Box, Button, Chip, Sheet, Typography } from '@mui/joy'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { isForThisWeek, isForToday } from '../../utils/ChoreAgenda'
 import { TASK_COLOR } from '../../utils/Colors'
 
 // Home's triage tiles (overdue / due-today / coming-up) only count chores
@@ -34,11 +35,12 @@ export const INSIGHT_FILTER_DEFS = {
       operator: 'AND',
     },
   },
+  // fork alexdev: Today is what is planned for today, overdue or due today.
   'due-today': {
     name: 'Due Today',
     filter: {
       conditions: [
-        { type: 'dueDate', operator: 'isDueToday', value: null },
+        { type: 'dueDate', operator: 'isForToday', value: null },
         ...MINE_NOT_PENDING_APPROVAL,
       ],
       operator: 'AND',
@@ -74,7 +76,8 @@ export const INSIGHT_FILTER_DEFS = {
   'due-this-week': {
     name: 'Due This Week',
     filter: {
-      conditions: [{ type: 'dueDate', operator: 'isDueThisWeek', value: null }],
+      // fork alexdev: planned or due in the next seven days.
+      conditions: [{ type: 'dueDate', operator: 'isForThisWeek', value: null }],
       operator: 'AND',
     },
   },
@@ -168,11 +171,8 @@ const SmartInsightsCard = ({
     }
 
     // 2. Due today (High Priority)
-    const dueTodayTasks = chores.filter(
-      chore =>
-        chore.nextDueDate &&
-        new Date(chore.nextDueDate).toDateString() === today.toDateString(),
-    )
+    // fork alexdev: planned for today, overdue or due today, like its filter.
+    const dueTodayTasks = chores.filter(chore => isForToday(chore))
     if (dueTodayTasks.length > 0) {
       detectedInsights.push({
         id: 'due-today',
@@ -189,7 +189,7 @@ const SmartInsightsCard = ({
           conditions: [
             {
               type: 'dueDate',
-              operator: 'isDueToday',
+              operator: 'isForToday',
               value: null,
             },
           ],
@@ -226,11 +226,8 @@ const SmartInsightsCard = ({
     }
 
     // 4. Due this week (excluding today) (Medium Priority)
-    const dueThisWeekTasks = chores.filter(chore => {
-      if (!chore.nextDueDate) return false
-      const dueDate = new Date(chore.nextDueDate)
-      return dueDate >= tomorrow && dueDate < nextWeek
-    })
+    // fork alexdev: planned or due in the next seven days, like its filter.
+    const dueThisWeekTasks = chores.filter(chore => isForThisWeek(chore))
     if (dueThisWeekTasks.length > 0) {
       detectedInsights.push({
         id: 'due-this-week',
@@ -247,7 +244,7 @@ const SmartInsightsCard = ({
           conditions: [
             {
               type: 'dueDate',
-              operator: 'isDueThisWeek',
+              operator: 'isForThisWeek',
               value: null,
             },
           ],
