@@ -869,7 +869,7 @@
     "projectsHint": "Lascia vuoto per includere tutti i progetti.",
     "includeUndated": "Includi le attività senza data",
     "includeRecurring": "Includi le attività ricorrenti (solo l'occorrenza corrente)",
-    "notesExcerpt": "Aggiungi nelle note un estratto della descrizione (200 caratteri)",
+    "notesExcerpt": "Aggiungi nelle note la descrizione dell'attività, sotto i suoi link",
     "horizon": "Orizzonte",
     "noHorizon": "Nessuno",
     "days": "giorni",

@@ -1345,7 +1345,7 @@
     "projectsHint": "Leave empty to include every project.",
     "includeUndated": "Include tasks without a date",
     "includeRecurring": "Include recurring tasks (current occurrence only)",
-    "notesExcerpt": "Add an excerpt of the description to the notes (200 characters)",
+    "notesExcerpt": "Add the task's description to the notes, below its links",
     "horizon": "Horizon",
     "noHorizon": "None",
     "days": "days",
