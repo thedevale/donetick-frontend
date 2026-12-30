@@ -31,6 +31,30 @@ export const getPosthogSourcemapConfig = ({ command, env = {} }) => {
 export const shouldUploadPosthogSourcemaps = options =>
   Boolean(getPosthogSourcemapConfig(options))
 
+// fork alexdev: the app registers its worker as /service-worker, which the
+// server answers with sw.js. A CDN caches by file extension, and a stale /sw.js
+// would put people back on the previous version.
+const registerWorkerWithoutExtension = () => {
+  let isDone = false
+  return {
+    apply: 'build',
+    enforce: 'post',
+    name: 'alexdev-service-worker-address',
+    transform(code, id) {
+      if (!id.includes('pwa-register') || !code.includes('"/sw.js"'))
+        return null
+      isDone = true
+      return {
+        code: code.replaceAll('"/sw.js"', '"/service-worker"'),
+        map: null,
+      }
+    },
+    buildEnd(error) {
+      if (!error && !isDone) this.error('service worker address not found')
+    },
+  }
+}
+
 // https://vitejs.dev/config/
 export default ({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
@@ -129,6 +153,7 @@ export default ({ command, mode }) => {
           skipWaiting: false,
         },
       }),
+      registerWorkerWithoutExtension(),
     ],
 
     // Dev only: forward /api to the backend so the browser only ever talks to
