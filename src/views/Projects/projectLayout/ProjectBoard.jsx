@@ -781,6 +781,9 @@ const ProjectBoard = ({
   toggleSectionSelection,
   userLabels = [],
 }) => {
+  // fork alexdev: columns snap from the first touch on. Before, the browser
+  // stays snapped to "Completed" when the first column arrives after it.
+  const [snapColumns, setSnapColumns] = useState(false)
   const { t } = useTranslation('chores')
   const [dragPreview, setDragPreview] = useState(null)
   const [hiddenCompletedProjects, setHiddenCompletedProjects] = useState(() => {
@@ -1121,6 +1124,7 @@ const ProjectBoard = ({
           }
         >
           <Box
+            onTouchStart={() => setSnapColumns(true)}
             sx={{
               display: 'flex',
               flexDirection: displayMode === 'list' ? 'column' : 'row',
@@ -1134,7 +1138,7 @@ const ProjectBoard = ({
                 pb: displayMode === 'list' ? getSafeBottomPadding(17) : 2,
               },
               scrollSnapType:
-                displayMode === 'list'
+                displayMode === 'list' || !snapColumns
                   ? 'none'
                   : { xs: 'x proximity', md: 'none' },
               '& > *': { scrollSnapAlign: 'start' },
