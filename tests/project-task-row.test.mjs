@@ -16,6 +16,10 @@ const externalLinks = loadExternalLinks()
 const choreActions = loadSource('src/utils/ChoreActions.js', {
   './ExternalLinks': externalLinks,
 })
+const aiLaunch = loadSource('src/utils/AiLaunch.js', {
+  './ChoreActions': choreActions,
+  './ExternalLinks': externalLinks,
+})
 const labelsModule = loadSource('src/utils/Labels.js')
 
 // Exercise the row's real render and handlers with lightweight hook/component
@@ -78,6 +82,16 @@ function render(overrides = {}, options = {}) {
     // fork alexdev: real link and permission rules, stubbed opener.
     '../../../utils/ExternalLinks': externalLinks,
     '../../../utils/ChoreActions': choreActions,
+    '../../../components/common/AiLaunchButtons': {
+      default: 'AiLaunchButtons',
+      __esModule: true,
+    },
+    '../../../utils/AiLaunch': aiLaunch,
+    // fork alexdev: these cards are tested with the clock shown.
+    '../../../utils/TimerPreference': {
+      quickActionStatus: chore =>
+        options.timerHidden && chore.status < 3 ? 0 : chore.status,
+    },
     '../../../components/common/ChoreActionButton': {
       default: 'ChoreActionButton',
       __esModule: true,
@@ -303,6 +317,17 @@ test('no link buttons without links or while selecting', () => {
   assert.equal(linkButtons(selecting).length, 0)
 })
 
+test('with the clock hidden a started task can still be completed in one tap', () => {
+  const row = render(
+    { chore: { id: 9, name: 'Avviata', status: 1 } },
+    {
+      timerHidden: true,
+    },
+  )
+  const box = find(row.tree, node => node.type === 'Checkbox')
+  assert.match(box.props.slotProps.input['aria-label'], /^completeChore/)
+})
+
 test('structured actions come before text links, two in all', () => {
   const row = render({
     chore: {
@@ -324,6 +349,12 @@ test('structured actions come before text links, two in all', () => {
           primary: true,
           order: 0,
         },
+        {
+          type: 'link',
+          label: 'Apri la scheda',
+          url: 'https://scheda.example/',
+          order: 2,
+        },
       ],
       status: 0,
     },
@@ -335,10 +366,12 @@ test('structured actions come before text links, two in all', () => {
   assert.deepEqual(
     actionButtons.map(node => [node.props.action.label, node.props.variant]),
     [
-      ['Programma con ChatGPT', 'icon'],
       ['Apri Review Server', 'icon'],
+      ['Apri la scheda', 'icon'],
     ],
   )
+  const launch = find(row.tree, node => node.type === 'AiLaunchButtons')
+  assert.equal(launch.props.chore.id, 9, 'the prompt is behind the AI buttons')
   assert.equal(linkButtons(row).length, 0, 'no room left for text links')
   const more = find(
     row.tree,

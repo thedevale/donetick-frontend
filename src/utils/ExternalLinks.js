@@ -358,6 +358,21 @@ const openAppLink = (href, onAppNotOpened) => {
   window.location.href = href
 }
 
+/** fork alexdev: an address built by the app itself, opened as it is. */
+export const openWebPage = href =>
+  Capacitor.isNativePlatform()
+    ? Browser.open({ url: href })
+    : window.open(href, '_blank', 'noopener,noreferrer')
+
+/**
+ * fork alexdev: a claude:// address built by the app itself. The scheme stays
+ * out of ALLOWED_PROTOCOLS, so links written inside a task cannot use it.
+ */
+export const openClaudeApp = (href, onAppNotOpened) => {
+  if (!/^claude:\/\//.test(href)) return
+  openAppLink(href, onAppNotOpened)
+}
+
 /**
  * Opens a link in the right place: tel:/mailto: and app links in the OS,
  * web pages in a new tab (or the in-app browser on native). Links whose

@@ -1226,5 +1226,45 @@
     "delete": "Elimina gruppo",
     "deleteTitle": "Eliminare il gruppo «{{name}}»?",
     "deleteMessage": "Le attività restano tutte, con scadenze, cronologia e completamenti: escono solo dal gruppo."
+  },
+  "taskStatus": {
+    "inProgress": "In corso"
+  },
+  "taskViews": {
+    "label": "Viste di lavoro",
+    "now": "Da fare adesso",
+    "inProgress": "In corso",
+    "upcoming": "In arrivo"
+  },
+  "aiLaunch": {
+    "claude": "Claude",
+    "chatgpt": "ChatGPT",
+    "startOn": "Avvia su {{place}}",
+    "open": "Apri {{place}}",
+    "openInBrowser": "Apri nel browser",
+    "appNotOpenedMessage": "Puoi continuare nel browser. Copio anche il prompt, nel caso non compaia da solo.",
+    "tooLongTitle": "Testo troppo lungo, l'ho copiato",
+    "tooLongMessage": "Apri {{place}} e incollalo nel messaggio.",
+    "copiedToo": "Ho copiato anche il prompt: se {{place}} non lo mostra già scritto, incollalo.",
+    "startedTitle": "Segnata in corso",
+    "startFailed": "Non sono riuscito a segnarla in corso",
+    "cancel": "Annulla",
+    "cancelStart": "Togli da in corso",
+    "cancelledTitle": "Non è più in corso",
+    "cancelledMessage": "Scadenza e ripetizione sono rimaste come prima.",
+    "cancelFailed": "Non sono riuscito ad annullare",
+    "showTimer": "Mostra timer",
+    "hideTimer": "Nascondi timer",
+    "prompt": {
+      "intro": "Lavoriamo su questa attività del mio DoneTick.",
+      "title": "Titolo",
+      "project": "Progetto",
+      "due": "Scadenza",
+      "planned": "Giorno pianificato",
+      "id": "ID DoneTick",
+      "link": "Link",
+      "description": "Descrizione",
+      "closing": "Verifica la scadenza e proponi i prossimi passi. Chiedimi conferma esplicita prima di ogni operazione esterna, inclusi invii, modifiche e completamenti."
+    }
   }
 }

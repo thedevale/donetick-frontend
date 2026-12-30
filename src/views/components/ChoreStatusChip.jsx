@@ -4,7 +4,9 @@ import moment from 'moment'
 import { useTranslation } from 'react-i18next'
 
 import { useLocalization } from '../../contexts/LocalizationContext'
+import { isInProgress } from '../../utils/ChoreAgenda'
 import { notInCompletionWindow } from '../../utils/Chores'
+import InProgressChip from './InProgressChip'
 
 // Status belongs in task summaries; permission explanations belong in details.
 // This is deliberately non-interactive, not a disabled action or a tooltip.
@@ -12,6 +14,8 @@ export default function ChoreStatusChip({ chore }) {
   const { t } = useTranslation('chores')
   const { timeFormat } = useLocalization()
   if (chore.isActive === false) return null
+  // fork alexdev: a started task says so, and can be put back.
+  if (isInProgress(chore)) return <InProgressChip chore={chore} />
 
   const pending = chore.status === 3
   if (!pending && !notInCompletionWindow(chore)) return null

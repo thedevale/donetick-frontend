@@ -1010,6 +1010,10 @@
         "tasks": {
           "name": "Task List",
           "description": "The full task list with filters, search and grouping"
+        },
+        "now": {
+          "name": "To do now",
+          "description": "Tasks that are overdue, for today or priority 1, without those already in progress"
         }
       }
     },

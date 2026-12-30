@@ -8,11 +8,13 @@ import { Box, IconButton, Typography } from '@mui/joy'
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import AiLaunchButtons from '../../../components/common/AiLaunchButtons'
 import ChoreActionButton from '../../../components/common/ChoreActionButton'
 import { LinkTypeIcon } from '../../../components/common/ExternalLinkChip'
 import { useLocalization } from '../../../contexts/LocalizationContext'
 import { useExternalLinkOpener } from '../../../hooks/useExternalLinkOpener'
 import { usePendingCommands } from '../../../hooks/usePendingCommands'
+import { actionsWithoutPrompt } from '../../../utils/AiLaunch'
 import { getCompactItems } from '../../../utils/ChoreActions'
 import {
   getDueDateChipColor,
@@ -20,6 +22,7 @@ import {
   getRecurrentChipText,
 } from '../../../utils/ChoreCardHelpers'
 import { getChoreLinks } from '../../../utils/ExternalLinks'
+import { quickActionStatus } from '../../../utils/TimerPreference'
 import { ChoreActionMenuTrigger } from '../../components/ChoreActionMenu'
 import ChoreStatusChip from '../../components/ChoreStatusChip'
 import PendingBadge from '../../components/PendingBadge'
@@ -59,7 +62,7 @@ const ProjectBoardCard = memo(function ProjectBoardCard({
   } = getChoreLinks(chore)
   // fork alexdev: structured actions first, then the text links.
   const { hidden: hiddenLinks, visible: compactItems } = getCompactItems(
-    chore.actions,
+    actionsWithoutPrompt(chore),
     allLinks,
     2,
   )
@@ -161,7 +164,7 @@ const ProjectBoardCard = memo(function ProjectBoardCard({
           }}
         >
           <ChoreStatusChip chore={chore} />
-          {(chore.status === 1 || chore.status === 2) && (
+          {[1, 2].includes(quickActionStatus(chore)) && (
             <Typography level='body-xs' sx={{ color: 'warning.plainColor' }}>
               {t(
                 chore.status === 1
@@ -220,6 +223,7 @@ const ProjectBoardCard = memo(function ProjectBoardCard({
           )}
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+          {!isMultiSelectMode && <AiLaunchButtons chore={chore} />}
           {!isMultiSelectMode &&
             actions.map(item => (
               <ChoreActionButton

@@ -203,6 +203,14 @@ const StartChore = id => {
   })
 }
 
+// fork alexdev: back to "not started", dates and history untouched.
+const CancelStart = id => {
+  return ActionFetch(`/chores/${id}/start`, {
+    method: 'DELETE',
+    headers: HEADERS(),
+  })
+}
+
 const PauseChore = id => {
   return ActionFetch(`/chores/${id}/pause`, {
     method: 'PUT',
@@ -1070,6 +1078,9 @@ const DeleteChildUser = childUserId => {
 
 // fork alexdev: Google Tasks. 404 means the integration is not offered to
 // this user.
+const GetAiLaunchSettings = () =>
+  Fetch(`/ai-launch`, { method: 'GET', headers: HEADERS() })
+
 const GetGoogleTasksStatus = () =>
   Fetch(`/integrations/google-tasks`, { method: 'GET', headers: HEADERS() })
 
@@ -1307,6 +1318,7 @@ export {
   ApproveRedemption,
   ArchiveChore,
   AssignChoreGroup,
+  CancelStart,
   CancelSubscription,
   ChangePassword,
   CheckUserDeletion,
@@ -1348,6 +1360,7 @@ export {
   DisableMFA,
   DisconnectBridge,
   DisconnectGoogleTasks,
+  GetAiLaunchSettings,
   GetAllCircleMembers,
   GetAllUsers,
   GetAPITokenScopes,

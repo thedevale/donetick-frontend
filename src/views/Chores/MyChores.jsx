@@ -58,6 +58,7 @@ import {
 } from '../../utils/Chores'
 import Priorities from '../../utils/Priorities'
 import { getSafeBottom } from '../../utils/SafeAreaUtils.js'
+import { isTaskView, TASK_VIEW_FILTER_DEFS } from '../../utils/TaskViews'
 import TaskInput from '../components/AddTaskModal'
 import CalendarDual from '../components/CalendarDual'
 import CalendarMonthly from '../components/CalendarMonthly.jsx'
@@ -80,6 +81,7 @@ import {
 } from './components/FilterBuilderContent'
 import GroupedChoreList from './components/GroupedChoreList'
 import MultiSelectToolbar from './components/MultiSelectToolbar'
+import TaskViewChips from './components/TaskViewChips'
 import { useChoreActions } from './hooks/useChoreActions'
 import { useChoreFilters } from './hooks/useChoreFilters'
 import { useChoreModals } from './hooks/useChoreModals'
@@ -366,7 +368,9 @@ const MyChores = () => {
   )
 
   const choreViewTitle = tempFilter
-    ? tempFilterMeta?.name || t('common:navigation.filters')
+    ? (tempFilterMeta?.nameKey && t(tempFilterMeta.nameKey)) ||
+      tempFilterMeta?.name ||
+      t('common:navigation.filters')
     : activeFilterId
       ? activeFilter?.name || t('common:navigation.filters')
       : !isDefaultProject
@@ -756,7 +760,11 @@ const MyChores = () => {
     ) {
       const def = INSIGHT_FILTER_DEFS[filterId]
       applyingUrlFilterIdRef.current = rawFilterId
-      applyTempFilter(def.filter, { id: filterId, name: def.name })
+      applyTempFilter(def.filter, {
+        id: filterId,
+        name: def.name,
+        nameKey: def.nameKey,
+      })
       return
     }
 
@@ -1056,6 +1064,24 @@ const MyChores = () => {
     updateFilterUrl(null, null)
   }
 
+  // fork alexdev: a second tap on the open view goes back to the whole list.
+  const activeTaskView = isTaskView(tempFilterMeta?.id)
+    ? tempFilterMeta.id
+    : null
+  const handleTaskViewSelect = id => {
+    if (activeTaskView === id) {
+      clearTempFilterAndUrl()
+      return
+    }
+    clearQuickFilters()
+    setSearchTerm('')
+    setSelectedCalendarDate(null)
+    setSelectedChoreFilterWithCache('anyone')
+    const { filter, name, nameKey } = TASK_VIEW_FILTER_DEFS[id]
+    applyTempFilter(filter, { id, name, nameKey })
+    updateFilterUrl('filterId', id)
+  }
+
   const handleSearchChange = e => {
     clearActiveFilter()
     if (hasQuickFilters) {
@@ -1248,13 +1274,20 @@ const MyChores = () => {
       >
         <PageHeader />
 
+        {/* fork alexdev: the working views, always one tap away. */}
+        <TaskViewChips
+          activeId={activeTaskView}
+          chores={nonProjectFilteredChores}
+          onSelect={handleTaskViewSelect}
+        />
+
         <ChoreToolbar
           enableBoard={isCustomProjectSelected}
           members={membersData?.res || []}
           labels={userLabels || []}
           projects={projectsWithDefault}
-          tempFilter={tempFilter}
-          tempFilterMeta={tempFilterMeta}
+          tempFilter={activeTaskView ? null : tempFilter}
+          tempFilterMeta={activeTaskView ? null : tempFilterMeta}
           applyTempFilter={applyTempFilter}
           clearTempFilter={clearTempFilterAndUrl}
           saveFilter={saveFilter}

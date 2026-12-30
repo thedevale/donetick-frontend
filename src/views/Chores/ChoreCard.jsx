@@ -24,6 +24,7 @@ import {
 } from '@mui/joy'
 import { useTranslation } from 'react-i18next'
 
+import AiLaunchButtons from '../../components/common/AiLaunchButtons'
 import ChoreActionButton from '../../components/common/ChoreActionButton'
 import ExternalLinkChip, {
   MoreLinksChip,
@@ -32,6 +33,7 @@ import { useLocalization } from '../../contexts/LocalizationContext'
 import { useThemeSkin } from '../../contexts/ThemeSkinContext'
 import { useChorePermissions } from '../../hooks/useChorePermissions'
 import { usePendingCommands } from '../../hooks/usePendingCommands'
+import { actionsWithoutPrompt } from '../../utils/AiLaunch'
 import { getCompactItems } from '../../utils/ChoreActions'
 import {
   getDueDateChipColor,
@@ -43,6 +45,7 @@ import { getTextColorFromBackgroundColor } from '../../utils/Colors.jsx'
 import { getChoreLinks } from '../../utils/ExternalLinks.js'
 import { visibleLabels } from '../../utils/Labels'
 import Priorities from '../../utils/Priorities'
+import { quickActionStatus } from '../../utils/TimerPreference'
 import ChoreActionMenu, {
   ChoreActionMenuTrigger,
 } from '../components/ChoreActionMenu'
@@ -117,12 +120,15 @@ const ChoreCard = ({
     before: titleBeforeLink,
     link: titleLink,
   } = titleParts
+  // fork alexdev: the Claude and ChatGPT buttons use the saved prompt.
+  const launchActions = actionsWithoutPrompt(chore)
+  const quickStatus = quickActionStatus(chore)
   // fork alexdev: structured actions come first; with none, the links of
   // the description fill the row (the title link is already inline).
   const { hidden: hiddenLinkCount, visible: compactItems } = getCompactItems(
-    chore.actions,
+    launchActions,
     choreLinks.filter(item => item.href !== titleLink?.href),
-    chore.actions?.length ? 2 : titleLink ? 1 : 2,
+    launchActions.length ? 2 : titleLink ? 1 : 2,
   )
 
   return (
@@ -341,6 +347,16 @@ const ChoreCard = ({
                         {chore.points}
                       </Chip>
                     )}
+                    <AiLaunchButtons
+                      chore={chore}
+                      iconSize={16}
+                      sx={{
+                        mr: 0.5,
+                        top: 2,
+                        verticalAlign: 'middle',
+                        zIndex: 1,
+                      }}
+                    />
                     {compactItems.map(item =>
                       item.action ? (
                         <ChoreActionButton
@@ -518,12 +534,12 @@ const ChoreCard = ({
                     )
                   ) : (
                     <IconButton
-                      aria-label={`${t(chore.status === 0 ? 'completeChore' : chore.status === 1 ? 'choreView.pauseTimer' : 'choreView.start')}: ${chore.name}`}
-                      variant={chore.status === 0 ? 'solid' : 'soft'}
-                      color={chore.status === 0 ? completionColor : 'warning'}
+                      aria-label={`${t(quickStatus === 0 ? 'completeChore' : quickStatus === 1 ? 'choreView.pauseTimer' : 'choreView.start')}: ${chore.name}`}
+                      variant={quickStatus === 0 ? 'solid' : 'soft'}
+                      color={quickStatus === 0 ? completionColor : 'warning'}
                       onClick={e => {
                         e.stopPropagation()
-                        switch (chore.status) {
+                        switch (quickStatus) {
                           case 0: // Not started
                             onAction('complete', chore)
                             break
@@ -563,9 +579,9 @@ const ChoreCard = ({
                       }}
                     >
                       <div className='relative grid place-items-center'>
-                        {chore.status === 0 ? (
+                        {quickStatus === 0 ? (
                           <Check />
-                        ) : chore.status === 1 ? (
+                        ) : quickStatus === 1 ? (
                           <Pause />
                         ) : (
                           <PlayArrow />

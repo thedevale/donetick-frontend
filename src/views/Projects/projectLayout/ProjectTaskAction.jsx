@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useChorePermissions } from '../../../hooks/useChorePermissions'
 import { notInCompletionWindow } from '../../../utils/Chores'
+import { quickActionStatus } from '../../../utils/TimerPreference'
 import ChoreStatusChip from '../../components/ChoreStatusChip'
 
 // Keep action permissions and state transitions separate from card layout.
@@ -17,11 +18,12 @@ export default function ProjectTaskAction({
   const { t } = useTranslation('chores')
   const permissions = useChorePermissions(chore)
   const pending = chore.status === 3
+  const quickStatus = quickActionStatus(chore)
   const action = pending
     ? 'approve'
-    : chore.status === 0
+    : quickStatus === 0
       ? 'complete'
-      : chore.status === 1
+      : quickStatus === 1
         ? 'pause'
         : 'start'
   const label = pending

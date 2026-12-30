@@ -1,12 +1,13 @@
 // Which screen "/" lands on. Home is the curated overview; tasks is the full
 // list at /chores, which is where the app used to open.
-export const DEFAULT_VIEW_OPTIONS = ['home', 'tasks']
+export const DEFAULT_VIEW_OPTIONS = ['home', 'tasks', 'now']
 
 export const DEFAULT_VIEW = 'home'
 
 export const DEFAULT_VIEW_PATHS = {
   home: '/home',
   tasks: '/chores',
+  now: '/chores?filterId=todo-now', // fork alexdev
 }
 
 const STORAGE_KEY = 'defaultView'

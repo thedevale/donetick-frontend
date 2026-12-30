@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import {
+  CancelStart,
   ClearChoreTimer,
   DeleteTimeSession,
   GetChoreTimer,
@@ -87,6 +88,15 @@ export const useStartChore = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: id => timerMutation(StartChore, id),
+    onSuccess: (data, id) => publishTimerState(queryClient, id, data),
+  })
+}
+
+// fork alexdev: takes back a start.
+export const useCancelStart = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: id => timerMutation(CancelStart, id),
     onSuccess: (data, id) => publishTimerState(queryClient, id, data),
   })
 }

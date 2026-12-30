@@ -49,3 +49,20 @@ export const isForThisWeek = (chore, now = new Date()) => {
   const due = dueDate(chore)
   return due !== null && due >= today && due < end
 }
+
+/** Started, or started and paused. */
+export const isInProgress = chore => chore?.status === 1 || chore?.status === 2
+
+/** To do now: overdue, for today or priority 1, and not already started. */
+export const isToDoNow = (chore, now = new Date()) =>
+  !isInProgress(chore) && (chore?.priority === 1 || isForToday(chore, now))
+
+/** Planned or due in the next seven days, leaving out what is for today. */
+export const isUpcoming = (chore, now = new Date()) => {
+  if (isForToday(chore, now)) return false
+  const from = addDays(startOfDay(now), 1)
+  const end = addDays(from, 7)
+  return [plannedDay(chore), dueDate(chore)].some(
+    day => day !== null && day >= from && day < end,
+  )
+}

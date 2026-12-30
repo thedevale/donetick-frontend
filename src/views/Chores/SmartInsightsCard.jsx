@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next'
 
 import { isForThisWeek, isForToday } from '../../utils/ChoreAgenda'
 import { TASK_COLOR } from '../../utils/Colors'
+import { TASK_VIEW_FILTER_DEFS } from '../../utils/TaskViews'
 
 // Home's triage tiles (overdue / due-today / coming-up) only count chores
 // that are "mine" — unassigned or assigned to me — and exclude anything
@@ -25,6 +26,7 @@ const MINE_NOT_PENDING_APPROVAL = [
 
 // Static insight filter definitions – used for URL restoration
 export const INSIGHT_FILTER_DEFS = {
+  ...TASK_VIEW_FILTER_DEFS, // fork alexdev
   overdue: {
     name: 'Overdue',
     filter: {

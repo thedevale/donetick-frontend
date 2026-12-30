@@ -37,6 +37,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 
+import AiLaunchButtons from '../../components/common/AiLaunchButtons'
 import ChoreActionButton from '../../components/common/ChoreActionButton'
 import EmptyState from '../../components/common/EmptyState'
 import ExternalLinkChip from '../../components/common/ExternalLinkChip'
@@ -62,6 +63,7 @@ import {
 } from '../../queries/TimeQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries.jsx'
 import { useNotification } from '../../service/NotificationProvider'
+import { actionsWithoutPrompt } from '../../utils/AiLaunch'
 import { actionLink, sortActions } from '../../utils/ChoreActions'
 import { getDueDateChipText, isAllDayDue } from '../../utils/ChoreCardHelpers'
 import { ChoreStatus, notInCompletionWindow } from '../../utils/Chores.jsx'
@@ -90,12 +92,14 @@ import {
 import { visibleLabels } from '../../utils/Labels'
 import { offlineDB } from '../../utils/OfflineDB'
 import { getSafeBottomPadding } from '../../utils/SafeAreaUtils.js'
+import { isTimerVisible, saveTimerVisible } from '../../utils/TimerPreference'
 import ChoreActionMenu from '../components/ChoreActionMenu'
 import ChoreStatusChip from '../components/ChoreStatusChip'
 import DueDatePickerModal, {
   combineDueDate,
   splitDueDate,
 } from '../components/DueDatePickerModal'
+import InProgressChip from '../components/InProgressChip'
 import LoadingComponent from '../components/Loading.jsx'
 import PendingBadge from '../components/PendingBadge'
 import RichTextEditor from '../components/RichTextEditor.jsx'
@@ -161,6 +165,8 @@ const ChoreView = () => {
     isOpen: false,
   })
   const [activeModal, setActiveModal] = useState(null)
+  // fork alexdev: the clock is hidden until asked, per device.
+  const [timerVisible, setTimerVisible] = useState(isTimerVisible)
   const [noteViewerConfig, setNoteViewerConfig] = useState({ isOpen: false })
   const [timerActionConfig, setTimerActionConfig] = useState({ isOpen: false })
   const [attachmentBrowserOpen, setAttachmentBrowserOpen] = useState(false)
@@ -179,7 +185,7 @@ const ChoreView = () => {
   } = getChoreLinks(chore)
   // fork alexdev: every structured action as a button; text links that an
   // action already opens are not repeated.
-  const choreActions = sortActions(chore.actions)
+  const choreActions = sortActions(actionsWithoutPrompt(chore))
   const actionHrefs = new Set(
     choreActions.map(action => actionLink(action)?.href).filter(Boolean),
   )
@@ -914,6 +920,42 @@ const ChoreView = () => {
               ? `${t('choreView.due')} ${fmt.dateTime(chore.nextDueDate)}`
               : t('choreView.na')}
           </Chip>
+          {/* fork alexdev: start the task on Claude or ChatGPT. */}
+          <AiLaunchButtons
+            chore={chore}
+            variant='button'
+            iconSize={16}
+            sx={{ width: '100%', my: 0.5 }}
+          />
+          {[ChoreStatus.ACTIVE, ChoreStatus.PAUSED].includes(chore.status) &&
+            chore.isActive !== false && (
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 0.5,
+                  width: '100%',
+                }}
+              >
+                <InProgressChip chore={chore} sx={{ alignSelf: 'center' }} />
+                <Button
+                  size='sm'
+                  variant='plain'
+                  color='neutral'
+                  onClick={() => {
+                    saveTimerVisible(!timerVisible)
+                    setTimerVisible(!timerVisible)
+                  }}
+                  sx={{ minHeight: 24, px: 0.75, py: 0, fontSize: 'xs' }}
+                >
+                  {t(
+                    timerVisible ? 'aiLaunch.hideTimer' : 'aiLaunch.showTimer',
+                  )}
+                </Button>
+              </Box>
+            )}
           {choreActions.length > 0 && (
             <Box
               sx={{
@@ -996,30 +1038,31 @@ const ChoreView = () => {
             mb: 1,
           }}
         >
-          {[ChoreStatus.ACTIVE, ChoreStatus.PAUSED].includes(chore.status) && (
-            <Grid xs={12}>
-              <TimePassedCard
-                disabled={
-                  !permissions.complete ||
-                  chore.isActive === false ||
-                  (chore.status === ChoreStatus.PAUSED &&
-                    notInCompletionWindow(chore))
-                }
-                chore={{ ...chore, ...choreTimerFields(choreTimer?.res) }}
-                handleAction={action => {
-                  if (action === 'pause') {
-                    handleChorePause()
-                  } else if (
-                    action === 'resume' &&
-                    !notInCompletionWindow(chore)
-                  ) {
-                    handleChoreStart()
+          {timerVisible &&
+            [ChoreStatus.ACTIVE, ChoreStatus.PAUSED].includes(chore.status) && (
+              <Grid xs={12}>
+                <TimePassedCard
+                  disabled={
+                    !permissions.complete ||
+                    chore.isActive === false ||
+                    (chore.status === ChoreStatus.PAUSED &&
+                      notInCompletionWindow(chore))
                   }
-                }}
-                onShowDetails={() => navigate(`/chores/${choreId}/timer`)}
-              />
-            </Grid>
-          )}
+                  chore={{ ...chore, ...choreTimerFields(choreTimer?.res) }}
+                  handleAction={action => {
+                    if (action === 'pause') {
+                      handleChorePause()
+                    } else if (
+                      action === 'resume' &&
+                      !notInCompletionWindow(chore)
+                    ) {
+                      handleChoreStart()
+                    }
+                  }}
+                  onShowDetails={() => navigate(`/chores/${choreId}/timer`)}
+                />
+              </Grid>
+            )}
           {infoCards.map((card, index) => (
             <Grid xs={6} sm={6} key={index}>
               <Card
@@ -1576,7 +1619,11 @@ const ChoreView = () => {
                 </Typography>
               )}
             {/* Timer Button - Show split button when timer is active, regular button otherwise */}
-            {[ChoreStatus.ACTIVE, ChoreStatus.PAUSED].includes(chore.status) ? (
+            {[ChoreStatus.ACTIVE, ChoreStatus.PAUSED].includes(chore.status) &&
+            !timerVisible ? null : [
+                ChoreStatus.ACTIVE,
+                ChoreStatus.PAUSED,
+              ].includes(chore.status) ? (
               <TimerSplitButton
                 disabled={
                   !permissions.complete ||

@@ -163,7 +163,8 @@
   },
   "taskStatus": {
     "awaitingApproval": "Awaiting approval",
-    "availableAt": "Available {{date}}"
+    "availableAt": "Available {{date}}",
+    "inProgress": "In progress"
   },
   "swipeActionsLabel": "Show actions",
   "swipeNoPermission": "No Permission",
@@ -1614,5 +1615,42 @@
     "delete": "Delete group",
     "deleteTitle": "Delete the group “{{name}}”?",
     "deleteMessage": "All its tasks stay, with their due dates, history and completions: they only leave the group."
+  },
+  "taskViews": {
+    "label": "Working views",
+    "now": "To do now",
+    "inProgress": "In progress",
+    "upcoming": "Coming up"
+  },
+  "aiLaunch": {
+    "claude": "Claude",
+    "chatgpt": "ChatGPT",
+    "startOn": "Start on {{place}}",
+    "open": "Open {{place}}",
+    "openInBrowser": "Open in browser",
+    "appNotOpenedMessage": "You can continue in the browser. The prompt is copied too, in case it does not show up.",
+    "tooLongTitle": "Text too long, copied instead",
+    "tooLongMessage": "Open {{place}} and paste it into the message.",
+    "copiedToo": "The prompt is copied too: if {{place}} does not show it, paste it.",
+    "startedTitle": "Marked in progress",
+    "startFailed": "Could not mark it in progress",
+    "cancel": "Cancel",
+    "cancelStart": "Remove from in progress",
+    "cancelledTitle": "No longer in progress",
+    "cancelledMessage": "Due date and recurrence are unchanged.",
+    "cancelFailed": "Could not cancel",
+    "showTimer": "Show timer",
+    "hideTimer": "Hide timer",
+    "prompt": {
+      "intro": "Let's work on this task from my DoneTick.",
+      "title": "Title",
+      "project": "Project",
+      "due": "Due",
+      "planned": "Planned day",
+      "id": "DoneTick ID",
+      "link": "Link",
+      "description": "Description",
+      "closing": "Check the due date and suggest the next steps. Ask me for explicit confirmation before any external operation, including messages, changes and completions."
+    }
   }
 }

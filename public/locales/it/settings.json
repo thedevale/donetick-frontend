@@ -567,6 +567,10 @@
         "tasks": {
           "name": "Elenco attività",
           "description": "L'elenco completo delle attività con filtri, ricerca e raggruppamento"
+        },
+        "now": {
+          "name": "Da fare adesso",
+          "description": "Le attività scadute, di oggi o con priorità 1, senza quelle già in corso"
         }
       }
     },

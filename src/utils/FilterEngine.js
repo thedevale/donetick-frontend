@@ -1,4 +1,11 @@
-import { isForThisWeek, isForToday, plannedDay } from './ChoreAgenda.js'
+import {
+  isForThisWeek,
+  isForToday,
+  isInProgress,
+  isToDoNow,
+  isUpcoming,
+  plannedDay,
+} from './ChoreAgenda.js'
 import { customDueDateBounds } from './CustomDueDate.js'
 
 /**
@@ -168,6 +175,10 @@ const evaluateDueDate = (chore, operator, value) => {
   // fork alexdev: the Today and This week views count the planned day too.
   if (operator === 'isForToday') return isForToday(chore)
   if (operator === 'isForThisWeek') return isForThisWeek(chore)
+  // fork alexdev: the fixed views (TaskViews.js) look at the whole task.
+  if (operator === 'isToDoNow') return isToDoNow(chore)
+  if (operator === 'isInProgress') return isInProgress(chore)
+  if (operator === 'isUpcoming') return isUpcoming(chore)
 
   // Handle "no due date" case
   if (operator === 'hasNoDueDate') {

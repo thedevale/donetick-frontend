@@ -10,12 +10,14 @@ import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
+import AiLaunchButtons from '../../../components/common/AiLaunchButtons'
 import ChoreActionButton from '../../../components/common/ChoreActionButton'
 import { LinkTypeIcon } from '../../../components/common/ExternalLinkChip'
 import { useLocalization } from '../../../contexts/LocalizationContext'
 import { useChorePermissions } from '../../../hooks/useChorePermissions'
 import { useExternalLinkOpener } from '../../../hooks/useExternalLinkOpener'
 import { usePendingCommands } from '../../../hooks/usePendingCommands'
+import { actionsWithoutPrompt } from '../../../utils/AiLaunch'
 import { getCompactItems } from '../../../utils/ChoreActions'
 import {
   getDueDateChipColor,
@@ -26,6 +28,7 @@ import { notInCompletionWindow } from '../../../utils/Chores'
 import { getPriorityColor } from '../../../utils/Colors'
 import { getChoreLinks } from '../../../utils/ExternalLinks'
 import { visibleLabels } from '../../../utils/Labels'
+import { quickActionStatus } from '../../../utils/TimerPreference'
 import { ChoreActionMenuTrigger } from '../../components/ChoreActionMenu'
 import ChoreStatusChip from '../../components/ChoreStatusChip'
 import PendingBadge from '../../components/PendingBadge'
@@ -49,6 +52,7 @@ const ProjectTaskRow = memo(function ProjectTaskRow({
   const { data: pendingCommands } = usePendingCommands(chore.id)
   const canApprove = permissions.approve
   const isPendingApproval = chore.status === 3
+  const quickStatus = quickActionStatus(chore)
   const actionDisabled =
     chore.isActive === false ||
     (isPendingApproval
@@ -80,7 +84,7 @@ const ProjectTaskRow = memo(function ProjectTaskRow({
   } = getChoreLinks(chore)
   // fork alexdev: structured actions first, then the text links.
   const { hidden: hiddenLinks, visible: compactItems } = getCompactItems(
-    chore.actions,
+    actionsWithoutPrompt(chore),
     allLinks,
     2,
   )
@@ -110,7 +114,7 @@ const ProjectTaskRow = memo(function ProjectTaskRow({
           flexShrink: 0,
         }}
       >
-        {isMultiSelectMode || chore.status === 0 ? (
+        {isMultiSelectMode || quickStatus === 0 ? (
           <Checkbox
             checked={isMultiSelectMode ? isSelected : false}
             disabled={!isMultiSelectMode && actionDisabled}
@@ -288,6 +292,7 @@ const ProjectTaskRow = memo(function ProjectTaskRow({
         )}
       </Box>
 
+      {!isMultiSelectMode && <AiLaunchButtons chore={chore} iconSize={14} />}
       {!isMultiSelectMode &&
         actions.map(item => (
           <ChoreActionButton

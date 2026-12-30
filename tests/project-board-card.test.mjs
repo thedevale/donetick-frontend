@@ -16,6 +16,10 @@ const externalLinks = loadExternalLinks()
 const choreActions = loadSource('src/utils/ChoreActions.js', {
   './ExternalLinks': externalLinks,
 })
+const aiLaunch = loadSource('src/utils/AiLaunch.js', {
+  './ChoreActions': choreActions,
+  './ExternalLinks': externalLinks,
+})
 const labelsModule = loadSource('src/utils/Labels.js')
 
 const element = (type, props) => ({ type, props })
@@ -59,6 +63,16 @@ function render(overrides = {}, options = {}) {
     // fork alexdev: real link and permission rules, stubbed opener.
     '../../../utils/ExternalLinks': externalLinks,
     '../../../utils/ChoreActions': choreActions,
+    '../../../components/common/AiLaunchButtons': {
+      default: 'AiLaunchButtons',
+      __esModule: true,
+    },
+    '../../../utils/AiLaunch': aiLaunch,
+    // fork alexdev: these cards are tested with the clock shown.
+    '../../../utils/TimerPreference': {
+      quickActionStatus: chore =>
+        options.timerHidden && chore.status < 3 ? 0 : chore.status,
+    },
     '../../../components/common/ChoreActionButton': {
       default: 'ChoreActionButton',
       __esModule: true,
