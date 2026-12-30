@@ -25,12 +25,18 @@ export function loadSource(relativePath, modules = {}, globals = {}) {
     ...globals,
     exports,
     require: name => {
+      if (!modules[name] && /\/WorkTypes(\.js)?$/.test(name)) return workTypes()
       if (!modules[name]) throw new Error(`Unexpected import: ${name}`)
       return modules[name]
     },
   })
   return exports
 }
+
+// One instance, like in the app: it remembers the settings.
+let workTypesModule = null
+export const workTypes = () =>
+  (workTypesModule ??= loadSource('src/utils/WorkTypes.js'))
 
 const projectAccess = () => loadSource('src/utils/ProjectAccess.js')
 

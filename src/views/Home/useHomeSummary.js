@@ -1,6 +1,7 @@
 import moment from 'moment'
 import { useMemo } from 'react'
 
+import { useAiLaunchSettings } from '../../queries/AiLaunchQueries'
 import { useChoresHistory } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import {
@@ -100,6 +101,8 @@ const useHomeSummary = (
   const { data: membersData } = useCircleMembers()
   const { data: projects = [] } = useProjects()
   const { data: filters = [] } = useFilters()
+  // fork alexdev: filters by kind of work are counted again when these arrive.
+  const { data: workTypeSettings } = useAiLaunchSettings()
   // The open list can't say what anyone finished, and the circle ring is a
   // week: it needs the completion log. Same window and shape the activity
   // screens already ask for, so this usually lands on a warm cache.
@@ -321,7 +324,7 @@ const useHomeSummary = (
   const filterPulse = useMemo(() => {
     if (!filters.length) return []
 
-    const context = { userId }
+    const context = { userId, workTypeSettings }
 
     return [...filters]
       .map(filter => ({
@@ -337,7 +340,7 @@ const useHomeSummary = (
         return b.count - a.count
       })
       .slice(0, STRIP_LIMIT)
-  }, [filters, scopedChores, userId])
+  }, [filters, scopedChores, userId, workTypeSettings])
 
   return {
     ...summary,

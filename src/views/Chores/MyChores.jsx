@@ -1313,9 +1313,12 @@ const MyChores = () => {
               : undefined
           }
           totalCount={
-            hasQuickFilters || hasFilterApplied
-              ? projectFilteredChores.length
-              : undefined
+            // fork alexdev: these filters look at every project.
+            hasFilterApplied
+              ? nonProjectFilteredChores.length
+              : hasQuickFilters
+                ? projectFilteredChores.length
+                : undefined
           }
           selectedProject={selectedProject}
           onProjectSelect={handleProjectSelect}

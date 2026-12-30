@@ -32,6 +32,7 @@ import { quickActionStatus } from '../../../utils/TimerPreference'
 import { ChoreActionMenuTrigger } from '../../components/ChoreActionMenu'
 import ChoreStatusChip from '../../components/ChoreStatusChip'
 import PendingBadge from '../../components/PendingBadge'
+import WorkTypeChip from '../../components/WorkTypeChip'
 
 // The board and Home use cards. Project lists deliberately have their own
 // visual: wrapping task names, an unfilled completion box, and no card decoration.
@@ -292,6 +293,7 @@ const ProjectTaskRow = memo(function ProjectTaskRow({
         )}
       </Box>
 
+      {!isMultiSelectMode && <WorkTypeChip chore={chore} compact />}
       {!isMultiSelectMode && <AiLaunchButtons chore={chore} iconSize={14} />}
       {!isMultiSelectMode &&
         actions.map(item => (

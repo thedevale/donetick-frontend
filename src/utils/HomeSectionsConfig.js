@@ -8,6 +8,15 @@ export const DEFAULT_HOME_SECTIONS_CONFIG = [
     order: 0,
   },
   {
+    // fork alexdev: what to do now, or what comes next when there is nothing.
+    id: 'now',
+    name: 'To do now',
+    description: 'What to do now, or what comes next when nothing is waiting',
+    iconName: 'Checklist',
+    enabled: true,
+    order: 0.5,
+  },
+  {
     id: 'glance',
     name: 'At a Glance',
     description: 'Overdue / due today / needs review / unplanned counts',
@@ -65,6 +74,13 @@ export const DEFAULT_HOME_SECTIONS_CONFIG = [
   },
 ]
 
+// fork alexdev: covered by the working views and the "now" list. They can be
+// turned on again from the settings.
+const REPLACED_SECTIONS = ['glance', 'overdue', 'nextUp']
+DEFAULT_HOME_SECTIONS_CONFIG.forEach(section => {
+  if (REPLACED_SECTIONS.includes(section.id)) section.enabled = false
+})
+
 const STORAGE_KEY = 'homeSectionsConfig'
 const TASK_SCOPE_KEY = 'homeTaskScope'
 
@@ -87,6 +103,14 @@ export const getHomeSectionsConfig = () => {
       console.error('Error parsing home sections config:', error)
       return DEFAULT_HOME_SECTIONS_CONFIG
     }
+  }
+
+  // fork alexdev: an arrangement saved before the "now" list existed. Nothing
+  // is written: saving the settings page once makes the choice final.
+  if (savedConfig.length && !savedConfig.some(item => item.id === 'now')) {
+    savedConfig = savedConfig.map(item =>
+      REPLACED_SECTIONS.includes(item.id) ? { ...item, enabled: false } : item,
+    )
   }
 
   // Merge saved config with default config

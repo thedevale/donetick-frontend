@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
+import AiLaunchButtons from '../../components/common/AiLaunchButtons'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { getPriorityColor, TASK_COLOR } from '../../utils/Colors'
@@ -328,6 +329,8 @@ const CalendarCard = ({ chores }) => {
                     >
                       {getAssigneeName(chore.assignedTo)}
                     </Chip>
+                    {/* fork alexdev */}
+                    <AiLaunchButtons chore={chore} sx={{ ml: 'auto' }} />
                   </Box>
                 </Box>
               ))}

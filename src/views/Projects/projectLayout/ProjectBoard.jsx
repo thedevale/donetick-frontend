@@ -55,6 +55,7 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
+import { viewportMedia } from '../../../constants/responsive'
 import { networkManager } from '../../../hooks/NetworkManager'
 import { useChorePermissions } from '../../../hooks/useChorePermissions'
 import {
@@ -65,6 +66,7 @@ import { useUserProfile } from '../../../queries/UserQueries'
 import { useNotification } from '../../../service/NotificationProvider'
 import { notInCompletionWindow } from '../../../utils/Chores'
 import { CompleteSubTask } from '../../../utils/Fetcher'
+import { getSafeBottomPadding } from '../../../utils/SafeAreaUtils'
 import ChoreActionMenu from '../../components/ChoreActionMenu'
 import { buildChorePayload } from '../../components/VoiceToTask/parseVoiceTask'
 import TaskComposerRow from '../../components/VoiceToTask/TaskComposerRow'
@@ -707,6 +709,12 @@ const BoardColumn = ({
               overflowY: 'auto',
               overscrollBehaviorY: 'contain',
               p: displayMode === 'list' ? 0 : 1,
+              // fork alexdev: on a phone a long column ends behind the round
+              // add buttons; this lets its last card scroll above them.
+              ...(displayMode !== 'list' &&
+                chores.length > 3 && {
+                  [viewportMedia.mobile]: { pb: 16 },
+                }),
             }}
           >
             {chores.length === 0 && (
@@ -1119,7 +1127,12 @@ const ProjectBoard = ({
               alignItems: 'flex-start',
               gap: 1.5,
               overflowX: displayMode === 'list' ? 'visible' : 'auto',
-              pb: 2,
+              // fork alexdev: room for the round add buttons, which would
+              // otherwise cover the last card.
+              pb: getSafeBottomPadding(9),
+              [viewportMedia.mobile]: {
+                pb: displayMode === 'list' ? getSafeBottomPadding(17) : 2,
+              },
               scrollSnapType:
                 displayMode === 'list'
                   ? 'none'

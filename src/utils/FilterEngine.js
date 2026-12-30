@@ -7,6 +7,7 @@ import {
   plannedDay,
 } from './ChoreAgenda.js'
 import { customDueDateBounds } from './CustomDueDate.js'
+import { NO_WORK_TYPE, workTypeOf } from './WorkTypes.js'
 
 /**
  * Filter Engine - Evaluates filter conditions against chores
@@ -49,6 +50,9 @@ export const evaluateCondition = (chore, condition, context = {}) => {
 
     case 'project':
       return evaluateProject(chore, operator, value)
+
+    case 'workType': // fork alexdev
+      return evaluateWorkType(chore, operator, value)
 
     case 'points':
       return evaluatePoints(chore, operator, value)
@@ -355,6 +359,15 @@ const evaluateProject = (chore, operator, value) => {
   const isInProject = (includesDefault && choreIsDefault) || matchesOtherProject
 
   return operator === 'is' ? isInProject : !isInProject
+}
+
+/**
+ * fork alexdev: the kind of work, chosen or suggested; "none" when neither.
+ */
+const evaluateWorkType = (chore, operator, value) => {
+  const wanted = Array.isArray(value) ? value : [value]
+  const matches = wanted.includes(workTypeOf(chore) || NO_WORK_TYPE)
+  return operator === 'isNot' ? !matches : matches
 }
 
 /**

@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 
+import { useAiLaunchSettings } from '../../../queries/AiLaunchQueries'
 import { useUserProfile } from '../../../queries/UserQueries'
 import { applyFilter, validateFilter } from '../../../utils/FilterEngine'
 import {
@@ -12,6 +13,9 @@ import {
 
 export const useCustomFilters = (chores, membersData, labels, projects) => {
   const { data: userProfile } = useUserProfile()
+
+  // fork alexdev: the kind of work of a task depends on these.
+  const { data: workTypeSettings } = useAiLaunchSettings()
 
   // React Query hooks
   const { data: filtersData = [] } = useFilters()
@@ -30,8 +34,9 @@ export const useCustomFilters = (chores, membersData, labels, projects) => {
       members: membersData || [],
       labels: labels || [],
       projects: projects || [],
+      workTypeSettings,
     }),
-    [userProfile?.id, membersData, labels, projects],
+    [userProfile?.id, membersData, labels, projects, workTypeSettings],
   )
 
   const filtersWithCounts = useMemo(() => {

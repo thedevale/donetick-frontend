@@ -33,6 +33,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
+import AiLaunchButtons from '../components/common/AiLaunchButtons'
 import AppModal from '../components/common/AppModal'
 
 const RECENTS_KEY = 'donetick.globalSearch.recents'
@@ -631,6 +632,10 @@ const GlobalSearchPalette = ({
                         .join(' · ')}
                     </Typography>
                   </ListItemContent>
+                  {/* fork alexdev */}
+                  {result.provider === 'tasks' && result.chore && (
+                    <AiLaunchButtons chore={result.chore} />
+                  )}
                 </ListItemButton>
               </Box>
             )

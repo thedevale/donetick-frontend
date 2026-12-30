@@ -2,6 +2,7 @@
 // address for each place, and when the text has to be pasted by hand.
 import { ACTION_TYPES, buildChatGptUrl, sortActions } from './ChoreActions'
 import { decodeEntities } from './ExternalLinks'
+import { workTypeOf } from './WorkTypes'
 
 export const AI_TARGETS = { chatgpt: 'chatgpt', claude: 'claude' }
 
@@ -88,6 +89,36 @@ const projectSettings = (chore, settings) =>
     project => String(project.projectId) === String(chore?.projectId),
   )
 
+/** The kind of work first, then what the project is set to. */
+const inClaudeCode = (chore, settings) => {
+  const type = workTypeOf(chore, settings)
+  if (type === 'code') return true
+  if (type === 'chat') return false
+  return Boolean(projectSettings(chore, settings)?.code)
+}
+
+export const opensClaudeCode = inClaudeCode
+
+const repositoriesOf = project => [
+  ...new Set(
+    [...(project?.repositories || []), project?.repository].filter(name =>
+      REPOSITORY.test(name || ''),
+    ),
+  ),
+]
+
+const opensFolder = (project, settings, desktop) =>
+  Boolean(desktop && !settings?.preferBrowser && project?.folder)
+
+/** The repositories to choose from before opening Claude Code, if any. */
+export const repositoryChoices = (chore, settings, { desktop = true } = {}) => {
+  const project = projectSettings(chore, settings)
+  if (!inClaudeCode(chore, settings) || opensFolder(project, settings, desktop))
+    return []
+  const names = repositoriesOf(project)
+  return names.length > 1 ? names : []
+}
+
 const limit = (url, max) => (url.length <= max ? url : null)
 
 /**
@@ -100,7 +131,7 @@ export const aiDestination = (
   prompt,
   chore,
   settings,
-  { desktop = true } = {},
+  { desktop = true, repository: picked } = {},
 ) => {
   const q = encodeURIComponent(prompt)
   if (target === AI_TARGETS.chatgpt) {
@@ -118,17 +149,22 @@ export const aiDestination = (
       ? limit(url, MAX_CLAUDE_APP_URL)
       : null
 
-  if (project?.code) {
-    const repository = REPOSITORY.test(project.repository || '')
-      ? `repositories=${project.repository}`
-      : ''
+  if (inClaudeCode(chore, settings)) {
+    const known = repositoriesOf(project)
+    // Never a guess: with several and none picked, Claude opens without one.
+    const name = known.includes(picked)
+      ? picked
+      : known.length === 1 && picked === undefined
+        ? known[0]
+        : ''
+    const repository = name && `repositories=${name}`
     const blankHref = `https://claude.ai/code${repository && `?${repository}`}`
     const webHref = limit(
       `https://claude.ai/code?prompt=${q}${repository && `&${repository}`}`,
       MAX_WEB_URL,
     )
     // The app is worth it only when it can open the folder of the project.
-    if (useApp && project.folder) {
+    if (opensFolder(project, settings, desktop)) {
       const folder = `folder=${encodeURIComponent(project.folder)}`
       const app = appLink(`claude://code/new?q=${q}&${folder}`)
       if (app) return { blankHref, href: app, kind: 'code', webHref }

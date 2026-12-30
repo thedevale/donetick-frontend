@@ -39,6 +39,7 @@ import SwipeListItem, {
 } from '../../components/common/SwipeListItem'
 import { viewportMedia } from '../../constants/responsive'
 import { PAYWALL_REASON, usePaywall } from '../../contexts/PaywallContext'
+import { useAiLaunchSettings } from '../../queries/AiLaunchQueries'
 import { useChores } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { canCreateQuickFilter } from '../../utils/entitlements'
@@ -269,6 +270,8 @@ const FilterView = () => {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const { data: userProfile } = useUserProfile()
+  // fork alexdev: filters by kind of work are counted again when these arrive.
+  const { data: workTypeSettings } = useAiLaunchSettings()
   const { isPlus, showPaywall } = usePaywall()
   const { data: chores = { res: [] } } = useChores(false)
   const { data: labels = [] } = useLabels()
@@ -417,7 +420,15 @@ const FilterView = () => {
 
       setFilterCounts(counts)
     }
-  }, [chores, filtersData, userProfile?.id, labels, projects, membersData?.res])
+  }, [
+    chores,
+    filtersData,
+    userProfile?.id,
+    labels,
+    projects,
+    membersData?.res,
+    workTypeSettings,
+  ])
 
   const handleAddFilter = useCallback(() => {
     if (!canCreateQuickFilter(filtersData.length, isPlus)) {

@@ -59,7 +59,9 @@ const ProjectStrip = ({ projects }) => {
       sx={{
         display: 'grid',
         gap: 1,
-        gridTemplateColumns: isDesktop ? 'repeat(3, 1fr)' : '1fr 1fr',
+        gridTemplateColumns: isDesktop
+          ? 'minmax(0, 1fr)' // fork alexdev: beside the tasks on wide screens.
+          : '1fr 1fr',
       }}
     >
       {projects.slice(0, gridLimit).map(project => {

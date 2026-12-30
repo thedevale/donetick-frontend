@@ -7,11 +7,18 @@ import { useLocalization } from '../contexts/LocalizationContext'
 import { useAiLaunchSettings } from '../queries/AiLaunchQueries'
 import { useCancelStart, useStartChore } from '../queries/TimeQueries'
 import { useNotification } from '../service/NotificationProvider'
-import { AI_TARGETS, aiDestination, buildTaskPrompt } from '../utils/AiLaunch'
+import {
+  AI_TARGETS,
+  aiDestination,
+  buildTaskPrompt,
+  opensClaudeCode,
+  repositoryChoices,
+} from '../utils/AiLaunch'
 import { plannedDay } from '../utils/ChoreAgenda'
 import { isAllDayDue } from '../utils/ChoreCardHelpers'
 import { copyText } from '../utils/Clipboard'
 import { openClaudeApp, openWebPage } from '../utils/ExternalLinks'
+import { workTypeOf } from '../utils/WorkTypes'
 import { useProjects } from '../views/Projects/ProjectQueries'
 import { useChorePermissions } from './useChorePermissions'
 
@@ -110,10 +117,11 @@ export const useAiLaunch = chore => {
     }
   }
 
-  const launch = target => {
+  const launch = (target, { repository } = {}) => {
     const text = prompt()
     const destination = aiDestination(target, text, chore, settings, {
       desktop: isDesktop(),
+      repository,
     })
     const place = t(
       target === AI_TARGETS.chatgpt ? 'aiLaunch.chatgpt' : 'aiLaunch.claude',
@@ -171,5 +179,13 @@ export const useAiLaunch = chore => {
     return markInProgress()
   }
 
-  return { copyPrompt, launch }
+  return {
+    copyPrompt,
+    launch,
+    opensCode: opensClaudeCode(chore, settings),
+    repositoryChoices: repositoryChoices(chore, settings, {
+      desktop: isDesktop(),
+    }),
+    workType: workTypeOf(chore, settings),
+  }
 }

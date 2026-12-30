@@ -51,6 +51,7 @@ import {
   Box,
   Button,
   ButtonGroup,
+  Checkbox,
   Chip,
   Divider,
   Dropdown,
@@ -197,6 +198,8 @@ const ChoreToolbar = ({
   const [saveFilterShared, setSaveFilterShared] = useState(false)
   const [savingFilter, setSavingFilter] = useState(false)
   const [saveFilterName, setSaveFilterName] = useState('')
+  // fork alexdev: a saved filter goes on the start page unless told not to.
+  const [saveFilterPinned, setSaveFilterPinned] = useState(true)
   const [saveMenuOpen, setSaveMenuOpen] = useState(false)
   const [editingSavedFilter, setEditingSavedFilter] = useState(null)
   const activeConditions = selectionsToConditions(localSelections)
@@ -224,6 +227,7 @@ const ChoreToolbar = ({
       project: t('filterBuilder.project'),
       dueDate: t('filterBuilder.dueDate'),
       points: t('filterBuilder.points'),
+      workType: t('workTypes.label'), // fork alexdev
       plannedDate: t('filterBuilder.plannedDate'),
     }
 
@@ -279,6 +283,7 @@ const ChoreToolbar = ({
         const member = members.find(m => m.userId === value)
         return member?.displayName || member?.username || String(value)
       }
+      if (condition.type === 'workType') return t(`workTypes.${value}`)
       if (condition.type === 'status') {
         return CHORE_STATUSES.some(s => s.value === value)
           ? t(`filterBuilder.status.${value}`)
@@ -487,6 +492,7 @@ const ChoreToolbar = ({
 
     saveFilter?.({
       name,
+      isPinned: saveFilterPinned,
       isShared: saveFilterShared,
       description: '',
       color,
@@ -921,6 +927,13 @@ const ChoreToolbar = ({
                   {t('choreView.cancel')}
                 </Button>
               </Box>
+              <Checkbox
+                size='sm'
+                label={t('toolbar.pinToHome')}
+                checked={saveFilterPinned}
+                onChange={event => setSaveFilterPinned(event.target.checked)}
+                sx={{ mt: 1.5 }}
+              />
               <ItemPrivacyField
                 isShared={saveFilterShared}
                 onChange={setSaveFilterShared}

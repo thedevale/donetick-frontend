@@ -121,6 +121,7 @@ function render(overrides = {}, options = {}) {
     '../../components/ChoreActionMenu': {
       ChoreActionMenuTrigger: 'MenuTrigger',
     },
+    '../../components/WorkTypeChip': { __esModule: true, default: () => null },
     '../../components/PendingBadge': {
       default: 'PendingBadge',
       __esModule: true,

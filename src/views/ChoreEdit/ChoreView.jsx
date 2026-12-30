@@ -104,6 +104,7 @@ import LoadingComponent from '../components/Loading.jsx'
 import PendingBadge from '../components/PendingBadge'
 import RichTextEditor from '../components/RichTextEditor.jsx'
 import SubTasks from '../components/SubTask.jsx'
+import WorkTypeChip from '../components/WorkTypeChip'
 import AssigneeModal from '../Modals/Inputs/AssigneeModal'
 import AttachmentBrowserModal from '../Modals/Inputs/AttachmentBrowserModal'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
@@ -920,6 +921,7 @@ const ChoreView = () => {
               ? `${t('choreView.due')} ${fmt.dateTime(chore.nextDueDate)}`
               : t('choreView.na')}
           </Chip>
+          <WorkTypeChip chore={chore} size='md' />
           {/* fork alexdev: start the task on Claude or ChatGPT. */}
           <AiLaunchButtons
             chore={chore}

@@ -26,6 +26,7 @@ import { quickActionStatus } from '../../../utils/TimerPreference'
 import { ChoreActionMenuTrigger } from '../../components/ChoreActionMenu'
 import ChoreStatusChip from '../../components/ChoreStatusChip'
 import PendingBadge from '../../components/PendingBadge'
+import WorkTypeChip from '../../components/WorkTypeChip'
 import ProjectTaskAction from './ProjectTaskAction'
 
 const metadataSx = {
@@ -223,6 +224,7 @@ const ProjectBoardCard = memo(function ProjectBoardCard({
           )}
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+          {!isMultiSelectMode && <WorkTypeChip chore={chore} compact />}
           {!isMultiSelectMode && <AiLaunchButtons chore={chore} />}
           {!isMultiSelectMode &&
             actions.map(item => (

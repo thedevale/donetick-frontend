@@ -141,7 +141,8 @@
     "moreSaveOptions": "Altre opzioni di salvataggio",
     "showCount": "Mostra {{count}}",
     "done": "Fatto",
-    "savedFilters": "Filtri salvati"
+    "savedFilters": "Filtri salvati",
+    "pinToHome": "Appunta in Panoramica"
   },
   "sort": {
     "assignedToMe": "Assegnate a me",
@@ -1265,6 +1266,21 @@
       "link": "Link",
       "description": "Descrizione",
       "closing": "Verifica la scadenza e proponi i prossimi passi. Chiedimi conferma esplicita prima di ogni operazione esterna, inclusi invii, modifiche e completamenti."
-    }
+    },
+    "claudeCode": "Claude Code",
+    "chooseRepository": "Scegli il repository",
+    "noRepository": "Senza repository"
+  },
+  "workTypes": {
+    "label": "Tipo",
+    "chat": "Da chattare",
+    "code": "Da programmare",
+    "manual": "A mano",
+    "none": "Da classificare",
+    "is": "Tipo: {{type}}",
+    "seems": "Tipo proposto: {{type}}",
+    "automatic": "Torna alla proposta: {{type}}",
+    "remove": "Togli il tipo",
+    "failed": "Non sono riuscito a cambiare il tipo"
   }
 }

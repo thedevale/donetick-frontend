@@ -51,6 +51,7 @@ import ChoreActionMenu, {
 } from '../components/ChoreActionMenu'
 import ChoreStatusChip from '../components/ChoreStatusChip'
 import PendingBadge from '../components/PendingBadge'
+import WorkTypeChip from '../components/WorkTypeChip'
 
 // Hoisted so emotion isn't re-serializing an identical object for every row
 const ACTION_MENU_SX = {
@@ -347,6 +348,10 @@ const ChoreCard = ({
                         {chore.points}
                       </Chip>
                     )}
+                    <WorkTypeChip
+                      chore={chore}
+                      sx={{ mr: 0.5, top: 2, verticalAlign: 'middle' }}
+                    />
                     <AiLaunchButtons
                       chore={chore}
                       iconSize={16}

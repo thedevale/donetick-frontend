@@ -549,6 +549,10 @@
       "projects": {
         "name": "Progetti",
         "description": "Dove si accumula il lavoro, suddiviso per progetto"
+      },
+      "now": {
+        "name": "Da fare adesso",
+        "description": "Cosa fare adesso o, se non c'è nulla, cosa arriva dopo"
       }
     },
     "detailedDescription": "Personalizza il layout e la visibilità delle sezioni nella schermata Home."

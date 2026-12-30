@@ -52,6 +52,7 @@ registerSearchProvider({
           .filter(Boolean)
           .join(' '),
         route: `/chores/${chore.id}`,
+        chore, // fork alexdev: for the Claude and ChatGPT buttons
         updatedAt: chore.updatedAt || chore.createdAt,
       })
     }),

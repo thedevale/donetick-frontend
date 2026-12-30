@@ -42,6 +42,7 @@ import ChoreActionMenu, {
 } from '../components/ChoreActionMenu'
 import ChoreStatusChip from '../components/ChoreStatusChip'
 import PendingBadge from '../components/PendingBadge'
+import WorkTypeChip from '../components/WorkTypeChip'
 
 // Hoisted so emotion isn't re-serializing an identical object for every row
 const ACTION_MENU_SX = {
@@ -510,6 +511,9 @@ const CompactChoreCard = ({
             {formatMetadata()}
           </Typography>
 
+          {!isMultiSelectMode && (
+            <WorkTypeChip chore={chore} sx={{ ml: 0.5 }} />
+          )}
           {!isMultiSelectMode && (
             <AiLaunchButtons chore={chore} iconSize={14} sx={{ ml: 0.25 }} />
           )}

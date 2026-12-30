@@ -13,6 +13,7 @@ import { viewportMedia } from '../../constants/responsive'
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext'
 import { useChores } from '../../queries/ChoreQueries'
 import { useNotification } from '../../service/NotificationProvider'
+import { isToDoNow, isUpcoming } from '../../utils/ChoreAgenda'
 import { ChoreSorter } from '../../utils/Chores'
 import {
   getHomeSectionsConfig,
@@ -20,6 +21,7 @@ import {
 } from '../../utils/HomeSectionsConfig'
 import { getSafeBottomPadding } from '../../utils/SafeAreaUtils'
 import ChoreModals from '../Chores/components/ChoreModals'
+import TaskViewChips from '../Chores/components/TaskViewChips'
 import { useChoreActions } from '../Chores/hooks/useChoreActions'
 import { useChoreModals } from '../Chores/hooks/useChoreModals'
 import TaskInput from '../components/AddTaskModal'
@@ -31,6 +33,7 @@ import FilterStrip from './components/FilterStrip'
 import HomeChoreList from './components/HomeChoreList'
 import ProjectStrip from './components/ProjectStrip'
 import TriageRow from './components/TriageRow'
+import WorkTypeStrip from './components/WorkTypeStrip'
 import useHomeSummary from './useHomeSummary'
 
 // Home has no multi-select, so the bulk half of useChoreActions is inert.
@@ -40,6 +43,10 @@ const NOOP = () => {}
 // Same reasoning as Next up: a queue, not a list. The section header links to
 // the full pending-approval filter once there are more.
 const REVIEW_LIMIT = 3
+
+// fork alexdev: enough for a morning; the rest is one tap away.
+const NOW_LIMIT = 8
+const SIDE_SECTIONS = ['filters', 'projects', 'circle']
 
 // Enough room under the last section that the fixed capture bar never covers
 // a tappable card.
@@ -243,9 +250,44 @@ const HomeView = () => {
       ? ''
       : t(`home.verdict.${verdict.id}.body`, { count: verdict.count })
 
+  // fork alexdev: what to do now; with nothing waiting, what comes next.
+  const toDoNow = chores.filter(chore => isToDoNow(chore))
+  const nowView = toDoNow.length > 0 ? 'todo-now' : 'upcoming'
+  const nowChores =
+    toDoNow.length > 0 ? toDoNow : chores.filter(chore => isUpcoming(chore))
+
   // Keyed by the same ids the customization settings page toggles and
   // reorders, so `sectionOrder` can render this screen in any arrangement.
   const homeSections = {
+    now: (
+      <>
+        <SectionHeader
+          title={t(
+            nowView === 'todo-now'
+              ? 'chores:taskViews.now'
+              : 'home.nextUpFallback.title',
+          )}
+          action={
+            nowChores.length > NOW_LIMIT
+              ? `${t('home.nextUp.action')} (${nowChores.length})`
+              : null
+          }
+          actionTo={`/chores?filterId=${nowView}`}
+        />
+        {nowChores.length > 0 ? (
+          <HomeChoreList
+            chores={nowChores.slice(0, NOW_LIMIT)}
+            performers={performers}
+            onAction={handleChoreAction}
+            userProfile={userProfile}
+          />
+        ) : (
+          <Typography level='body-sm' textColor='text.secondary'>
+            {t('home.clear.body')}
+          </Typography>
+        )}
+      </>
+    ),
     glance: (
       <TriageRow
         comingUp={upcoming.length}
@@ -391,7 +433,7 @@ const HomeView = () => {
 
   return (
     <Container
-      maxWidth='md'
+      maxWidth='lg'
       sx={{
         pb: getSafeBottomPadding(CAPTURE_CLEARANCE),
         pt: 1,
@@ -496,11 +538,38 @@ const HomeView = () => {
         </>
       ) : (
         <>
-          {sectionOrder
-            .filter(id => id !== 'greeting')
-            .map(id => (
-              <Box key={id}>{homeSections[id]}</Box>
+          {/* fork alexdev: the working views. They count every task, like the
+              list they open, whatever scope Home is set to. */}
+          <TaskViewChips
+            chores={chores}
+            onSelect={id => navigate(`/chores?filterId=${id}`)}
+          />
+          <WorkTypeStrip chores={chores} />
+          {/* fork alexdev: on a wide screen the shortcuts sit beside the work. */}
+          <Box
+            sx={{
+              display: 'grid',
+              gap: { md: 3 },
+              gridTemplateColumns: {
+                md: 'minmax(0, 2fr) minmax(260px, 1fr)',
+                xs: 'minmax(0, 1fr)',
+              },
+            }}
+          >
+            {[false, true].map(isSide => (
+              <Box key={isSide ? 'side' : 'main'} sx={{ minWidth: 0 }}>
+                {sectionOrder
+                  .filter(
+                    id =>
+                      id !== 'greeting' &&
+                      SIDE_SECTIONS.includes(id) === isSide,
+                  )
+                  .map(id => (
+                    <Box key={id}>{homeSections[id]}</Box>
+                  ))}
+              </Box>
             ))}
+          </Box>
         </>
       )}
 

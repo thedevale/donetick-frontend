@@ -954,6 +954,10 @@
       "projects": {
         "name": "Projects",
         "description": "Where the work is piling up, by project"
+      },
+      "now": {
+        "name": "To do now",
+        "description": "What to do now or, with nothing waiting, what comes next"
       }
     },
     "detailedDescription": "Customize the layout and visibility of sections on the Home screen."

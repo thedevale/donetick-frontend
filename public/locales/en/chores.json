@@ -326,7 +326,8 @@
     "moreSaveOptions": "More save options",
     "showCount": "Show {{count}}",
     "done": "Done",
-    "savedFilters": "Saved Filters"
+    "savedFilters": "Saved Filters",
+    "pinToHome": "Pin to the start page"
   },
   "board": {
     "add": "Add",
@@ -1651,6 +1652,21 @@
       "link": "Link",
       "description": "Description",
       "closing": "Check the due date and suggest the next steps. Ask me for explicit confirmation before any external operation, including messages, changes and completions."
-    }
+    },
+    "claudeCode": "Claude Code",
+    "chooseRepository": "Choose the repository",
+    "noRepository": "Without a repository"
+  },
+  "workTypes": {
+    "label": "Type",
+    "chat": "To talk through",
+    "code": "To program",
+    "manual": "By hand",
+    "none": "To sort",
+    "is": "Type: {{type}}",
+    "seems": "Suggested type: {{type}}",
+    "automatic": "Back to the suggestion: {{type}}",
+    "remove": "Remove the type",
+    "failed": "Could not change the type"
   }
 }

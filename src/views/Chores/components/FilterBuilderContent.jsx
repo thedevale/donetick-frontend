@@ -7,6 +7,7 @@ import {
   Label,
   Person,
   PriorityHigh,
+  SmartToyOutlined,
   Stars,
   TaskAlt,
 } from '@mui/icons-material'
@@ -15,6 +16,8 @@ import { useTranslation } from 'react-i18next'
 
 import NumberInput from '../../../components/common/NumberInput'
 import Priorities from '../../../utils/Priorities'
+import { NO_WORK_TYPE, WORK_TYPES } from '../../../utils/WorkTypes'
+import { WORK_TYPE_ICONS } from '../../components/WorkTypeChip'
 import { ProjectAccessIcon } from '../../Projects/ProjectVisibilityField'
 import CustomDueDateFields from './CustomDueDateFields'
 import FilterConditionSection from './FilterConditionSection'
@@ -58,6 +61,7 @@ export const defaultSelections = () => ({
   createdBy: { operator: 'is', values: [] },
   status: { operator: 'is', values: [] },
   priority: { operator: 'is', values: [] },
+  workType: { operator: 'is', values: [] }, // fork alexdev
   label: { operator: 'is', values: [] },
   project: { operator: 'is', values: [] },
   dueDate: { operators: [], custom: { mode: 'relative', start: 0, end: 14 } },
@@ -105,17 +109,23 @@ export const conditionsToSelections = conditions => {
 
 export const selectionsToConditions = selections => {
   const conditions = []
-  ;['assignee', 'createdBy', 'status', 'priority', 'label', 'project'].forEach(
-    type => {
-      if (selections[type].values?.length > 0) {
-        conditions.push({
-          type,
-          operator: selections[type].operator,
-          value: selections[type].values,
-        })
-      }
-    },
-  )
+  ;[
+    'workType',
+    'assignee',
+    'createdBy',
+    'status',
+    'priority',
+    'label',
+    'project',
+  ].forEach(type => {
+    if (selections[type]?.values?.length > 0) {
+      conditions.push({
+        type,
+        operator: selections[type].operator,
+        value: selections[type].values,
+      })
+    }
+  })
   DATE_TYPES.forEach(type => {
     const selection = selections[type] || defaultSelections()[type]
     const operators = (selection.operators || []).map(operator =>
@@ -155,7 +165,7 @@ const FilterBuilderContent = ({
   const { t } = useTranslation('chores')
   const toggleValue = (type, value) =>
     onSelectionsChange(prev => {
-      const current = prev[type].values || []
+      const current = prev[type]?.values || []
       const values = current.includes(value)
         ? current.filter(v => v !== value)
         : [...current, value]
@@ -180,6 +190,20 @@ const FilterBuilderContent = ({
     ),
   }))
   const sections = [
+    {
+      // fork alexdev: the kind of work, first because it is asked most.
+      type: 'workType',
+      icon: SmartToyOutlined,
+      label: t('workTypes.label'),
+      options: [...WORK_TYPES, NO_WORK_TYPE].map(value => {
+        const Icon = WORK_TYPE_ICONS[value]
+        return {
+          value,
+          label: t(`workTypes.${value}`),
+          startDecorator: <Icon sx={{ fontSize: 16 }} />,
+        }
+      }),
+    },
     {
       type: 'assignee',
       icon: Person,

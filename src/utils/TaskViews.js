@@ -1,3 +1,5 @@
+import { WORK_TYPE_FILTER_DEFS } from './WorkTypes'
+
 // fork alexdev: the three working views of the task list. They are fixed
 // filters, next to the saved ones, reachable as /chores?filterId=<id>.
 export const TASK_VIEWS = [
@@ -17,9 +19,12 @@ export const taskViewFilter = view => ({
   operator: 'AND',
 })
 
-export const TASK_VIEW_FILTER_DEFS = Object.fromEntries(
-  TASK_VIEWS.map(view => [
-    view.id,
-    { filter: taskViewFilter(view), name: view.id, nameKey: view.labelKey },
-  ]),
-)
+export const TASK_VIEW_FILTER_DEFS = {
+  ...Object.fromEntries(
+    TASK_VIEWS.map(view => [
+      view.id,
+      { filter: taskViewFilter(view), name: view.id, nameKey: view.labelKey },
+    ]),
+  ),
+  ...WORK_TYPE_FILTER_DEFS,
+}

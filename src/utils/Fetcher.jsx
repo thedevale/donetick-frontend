@@ -1081,6 +1081,13 @@ const DeleteChildUser = childUserId => {
 const GetAiLaunchSettings = () =>
   Fetch(`/ai-launch`, { method: 'GET', headers: HEADERS() })
 
+const SetWorkType = (choreId, type) =>
+  ActionFetch(`/ai-launch/chores/${choreId}/type`, {
+    method: 'PUT',
+    headers: HEADERS(),
+    body: JSON.stringify({ type }),
+  })
+
 const GetGoogleTasksStatus = () =>
   Fetch(`/integrations/google-tasks`, { method: 'GET', headers: HEADERS() })
 
@@ -1429,6 +1436,7 @@ export {
   SaveChore,
   SaveThing,
   SetupMFA,
+  SetWorkType,
   SignAssetURL,
   signUp,
   SkipChore,

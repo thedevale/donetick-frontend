@@ -28,7 +28,8 @@ const FilterStrip = ({ filters }) => {
       sx={{
         display: 'grid',
         gap: 1,
-        gridTemplateColumns: isDesktop ? 'repeat(3, 1fr)' : '1fr 1fr',
+        // fork alexdev: beside the tasks on wide screens.
+        gridTemplateColumns: isDesktop ? 'minmax(0, 1fr)' : '1fr 1fr',
       }}
     >
       {filters.slice(0, gridLimit).map(filter => (

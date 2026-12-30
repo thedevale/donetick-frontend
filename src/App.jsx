@@ -29,6 +29,7 @@ import { PaywallProvider } from './contexts/PaywallContext'
 import SSEProvider from './contexts/SSEContext'
 import useAppBadgeSync from './hooks/useAppBadgeSync'
 import { AuthProvider } from './hooks/useAuth.jsx'
+import { useAutoAppUpdate } from './hooks/useAutoAppUpdate'
 import useLocalNotificationSync from './hooks/useLocalNotificationSync'
 import useOnboardingGate from './hooks/useOnboardingGate'
 import useStatusBar from './hooks/useStatusBar'
@@ -118,6 +119,9 @@ const WebServiceWorkerManager = ({ children }) => {
       setIsUpdating(false)
     }
   }
+
+  // fork alexdev: the button below stays for whoever does not want to wait.
+  useAutoAppUpdate({ applyUpdate, updateAvailable: needRefresh })
 
   return (
     <AppUpdateContext.Provider
