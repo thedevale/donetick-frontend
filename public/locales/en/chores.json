@@ -164,7 +164,8 @@
   "taskStatus": {
     "awaitingApproval": "Awaiting approval",
     "availableAt": "Available {{date}}",
-    "inProgress": "In progress"
+    "inProgress": "In progress",
+    "inProgressToday": "In progress · today"
   },
   "swipeActionsLabel": "Show actions",
   "swipeNoPermission": "No Permission",
@@ -1624,6 +1625,8 @@
     "upcoming": "Coming up"
   },
   "aiLaunch": {
+    "start": "Set in progress",
+    "startHint": "In progress: brings it to today",
     "claude": "Claude",
     "chatgpt": "ChatGPT",
     "startOn": "Start on {{place}}",
@@ -1633,12 +1636,12 @@
     "tooLongTitle": "Text too long, copied instead",
     "tooLongMessage": "Open {{place}} and paste it into the message.",
     "copiedToo": "The prompt is copied too: if {{place}} does not show it, paste it.",
-    "startedTitle": "Marked in progress",
+    "startedTitle": "In progress, for today",
     "startFailed": "Could not mark it in progress",
     "cancel": "Cancel",
     "cancelStart": "Remove from in progress",
     "cancelledTitle": "No longer in progress",
-    "cancelledMessage": "Due date and recurrence are unchanged.",
+    "cancelledMessage": "The planned day is back as it was. Due date and recurrence never changed.",
     "cancelFailed": "Could not cancel",
     "showTimer": "Show timer",
     "hideTimer": "Hide timer",

@@ -199,7 +199,7 @@ const AppContent = () => {
   return (
     <AppUpdateProvider>
       <div>
-        <ImpersonateUserProvider>
+        <>
           <TimezonePrompt />
           {/* fork alexdev: the one "Move to a group" dialog */}
           <ChoreGroupPickerModal />
@@ -229,7 +229,7 @@ const AppContent = () => {
               </Box>
             </GlobalQuickAdd>
           </NavBarTitleProvider>
-        </ImpersonateUserProvider>
+        </>
       </div>
     </AppUpdateProvider>
   )
@@ -278,13 +278,16 @@ function App() {
 
       <AuthProvider>
         <SSEProvider>
-          <GlobalSearchProvider>
-            <KeyboardShortcutScopeProvider>
-              <PaywallProvider>
-                <AppContent />
-              </PaywallProvider>
-            </KeyboardShortcutScopeProvider>
-          </GlobalSearchProvider>
+          {/* fork alexdev: outside the search, whose window shows tasks too */}
+          <ImpersonateUserProvider>
+            <GlobalSearchProvider>
+              <KeyboardShortcutScopeProvider>
+                <PaywallProvider>
+                  <AppContent />
+                </PaywallProvider>
+              </KeyboardShortcutScopeProvider>
+            </GlobalSearchProvider>
+          </ImpersonateUserProvider>
         </SSEProvider>
       </AuthProvider>
     </div>

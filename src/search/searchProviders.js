@@ -48,6 +48,7 @@ registerSearchProvider({
         subtitle:
           [project?.name, ...labels].filter(Boolean).join(' · ') || 'Task',
         body: description,
+        color: project?.color, // fork alexdev
         keywords: [...labels, project?.name, ...assignees]
           .filter(Boolean)
           .join(' '),

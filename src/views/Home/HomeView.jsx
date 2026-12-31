@@ -13,7 +13,7 @@ import { viewportMedia } from '../../constants/responsive'
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext'
 import { useChores } from '../../queries/ChoreQueries'
 import { useNotification } from '../../service/NotificationProvider'
-import { isToDoNow, isUpcoming } from '../../utils/ChoreAgenda'
+import { isInProgress, isToDoNow, isUpcoming } from '../../utils/ChoreAgenda'
 import { ChoreSorter } from '../../utils/Chores'
 import {
   getHomeSectionsConfig,
@@ -251,6 +251,8 @@ const HomeView = () => {
       : t(`home.verdict.${verdict.id}.body`, { count: verdict.count })
 
   // fork alexdev: what to do now; with nothing waiting, what comes next.
+  // What is in progress comes first, on its own, until it is done.
+  const inProgress = chores.filter(isInProgress)
   const toDoNow = chores.filter(chore => isToDoNow(chore))
   const nowView = toDoNow.length > 0 ? 'todo-now' : 'upcoming'
   const nowChores =
@@ -261,6 +263,25 @@ const HomeView = () => {
   const homeSections = {
     now: (
       <>
+        {inProgress.length > 0 && (
+          <>
+            <SectionHeader
+              title={t('chores:taskViews.inProgress')}
+              action={
+                inProgress.length > NOW_LIMIT
+                  ? `${t('home.nextUp.action')} (${inProgress.length})`
+                  : null
+              }
+              actionTo='/chores?filterId=in-progress'
+            />
+            <HomeChoreList
+              chores={inProgress.slice(0, NOW_LIMIT)}
+              performers={performers}
+              onAction={handleChoreAction}
+              userProfile={userProfile}
+            />
+          </>
+        )}
         <SectionHeader
           title={t(
             nowView === 'todo-now'

@@ -42,6 +42,7 @@ import ChoreActionMenu, {
 } from '../components/ChoreActionMenu'
 import ChoreStatusChip from '../components/ChoreStatusChip'
 import PendingBadge from '../components/PendingBadge'
+import TaskPlace from '../components/TaskPlace'
 import WorkTypeChip from '../components/WorkTypeChip'
 
 // Hoisted so emotion isn't re-serializing an identical object for every row
@@ -69,7 +70,6 @@ const CompactChoreCard = ({
   onSelectionToggle,
   onlyClickable = false,
   // Multi-select props
-  performers,
   sections,
   showActions = true,
   // Undefined leaves the old `&:last-child` CSS rule in charge (the card is a
@@ -110,17 +110,6 @@ const CompactChoreCard = ({
     // Frequency
     if (!['once', 'no_repeat'].includes(chore.frequencyType)) {
       parts.push(getRecurrentChipText(chore))
-    }
-
-    // Assignee
-    if (chore.assignedTo) {
-      const assignee = performers.find(
-        p => p.userId === chore.assignedTo,
-      )?.displayName
-      if (assignee) parts.push(assignee)
-    }
-    if (chore.assignedTo === null) {
-      parts.push(t('assignee.anyone'))
     }
 
     // Points
@@ -497,6 +486,7 @@ const CompactChoreCard = ({
         >
           {!['once', 'no_repeat'].includes(chore.frequencyType) &&
             getFrequencyIcon(chore)}
+          <TaskPlace chore={chore} sx={{ mr: 0.5 }} />
           <Typography
             level='body-xs'
             color='text.secondary'
@@ -515,7 +505,12 @@ const CompactChoreCard = ({
             <WorkTypeChip chore={chore} sx={{ ml: 0.5 }} />
           )}
           {!isMultiSelectMode && (
-            <AiLaunchButtons chore={chore} iconSize={14} sx={{ ml: 0.25 }} />
+            <AiLaunchButtons
+              chore={chore}
+              iconSize={14}
+              startLabel
+              sx={{ ml: 0.5 }}
+            />
           )}
           {compactItems.map(item =>
             item.action ? (

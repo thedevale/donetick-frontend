@@ -1620,9 +1620,13 @@ const ChoreView = () => {
                   })}
                 </Typography>
               )}
-            {/* Timer Button - Show split button when timer is active, regular button otherwise */}
-            {[ChoreStatus.ACTIVE, ChoreStatus.PAUSED].includes(chore.status) &&
-            !timerVisible ? null : [
+            {/* Timer Button - Show split button when timer is active, regular button otherwise.
+                fork alexdev: with the clock hidden, "In progress" above starts the task. */}
+            {[
+              ChoreStatus.INACTIVE,
+              ChoreStatus.ACTIVE,
+              ChoreStatus.PAUSED,
+            ].includes(chore.status) && !timerVisible ? null : [
                 ChoreStatus.ACTIVE,
                 ChoreStatus.PAUSED,
               ].includes(chore.status) ? (

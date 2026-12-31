@@ -21,6 +21,7 @@ const aiLaunch = loadSource('src/utils/AiLaunch.js', {
   './ExternalLinks': externalLinks,
 })
 const labelsModule = loadSource('src/utils/Labels.js')
+const { taskPlace } = loadSource('src/utils/TaskPlace.js')
 
 // Exercise the row's real render and handlers with lightweight hook/component
 // stubs, without needing the application providers or a browser.
@@ -65,6 +66,20 @@ function render(overrides = {}, options = {}) {
     },
     '../../../hooks/usePendingCommands': {
       usePendingCommands: () => ({ data: options.pendingCommands || [] }),
+    },
+    // fork alexdev: the names, by the real rules.
+    '../../../hooks/useTaskPlace': {
+      useTaskPlace: chore => {
+        const { anyone, assignee } = taskPlace(chore, {
+          members: options.members,
+          userId: options.userId ?? 5,
+        })
+        return {
+          assigneeName: anyone
+            ? 'assignee.anyone'
+            : assignee?.displayName || null,
+        }
+      },
     },
     '../../../queries/UserQueries': {
       useUserProfile: () => ({ data: { id: 5 } }),

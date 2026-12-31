@@ -17,6 +17,7 @@ import { useLocalization } from '../../../contexts/LocalizationContext'
 import { useChorePermissions } from '../../../hooks/useChorePermissions'
 import { useExternalLinkOpener } from '../../../hooks/useExternalLinkOpener'
 import { usePendingCommands } from '../../../hooks/usePendingCommands'
+import { useTaskPlace } from '../../../hooks/useTaskPlace'
 import { actionsWithoutPrompt } from '../../../utils/AiLaunch'
 import { getCompactItems } from '../../../utils/ChoreActions'
 import {
@@ -44,7 +45,6 @@ const ProjectTaskRow = memo(function ProjectTaskRow({
   onChipClick,
   onOpenActionMenu,
   onSelectionToggle,
-  performers,
 }) {
   const { t } = useTranslation('chores')
   const navigate = useNavigate()
@@ -69,9 +69,8 @@ const ProjectTaskRow = memo(function ProjectTaskRow({
     : t(chore.status === 1 ? 'choreView.pauseTimer' : 'choreView.start')
   const priorityColor =
     chore.priority > 0 ? getPriorityColor(chore.priority) : null
-  const assignee = performers?.find(
-    member => member.userId === chore.assignedTo,
-  )?.displayName
+  // fork alexdev: inside a project, only who else has the task.
+  const { assigneeName: assignee } = useTaskPlace(chore)
   const publicLabels = visibleLabels(chore.labelsV2)
   const label = publicLabels[0]
   const extraLabels = Math.max(0, publicLabels.length - 1)

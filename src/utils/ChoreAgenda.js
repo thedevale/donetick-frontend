@@ -30,10 +30,17 @@ export const isOverdue = (chore, now = new Date()) => {
   return due !== null && due < now
 }
 
-/** Today: planned for today, overdue, or due today. */
+/** Started, or started and paused. */
+export const isInProgress = chore => chore?.status === 1 || chore?.status === 2
+
+/**
+ * Today: planned for today, overdue, or due today. What is in progress stays
+ * for today until it is done, unless it was planned for a later day.
+ */
 export const isForToday = (chore, now = new Date()) => {
   const today = startOfDay(now)
   const planned = plannedDay(chore)
+  if (isInProgress(chore) && (!planned || planned <= today)) return true
   if (planned && planned.getTime() === today.getTime()) return true
   const due = dueDate(chore)
   if (!due) return false
@@ -49,9 +56,6 @@ export const isForThisWeek = (chore, now = new Date()) => {
   const due = dueDate(chore)
   return due !== null && due >= today && due < end
 }
-
-/** Started, or started and paused. */
-export const isInProgress = chore => chore?.status === 1 || chore?.status === 2
 
 /** To do now: overdue, for today or priority 1, and not already started. */
 export const isToDoNow = (chore, now = new Date()) =>

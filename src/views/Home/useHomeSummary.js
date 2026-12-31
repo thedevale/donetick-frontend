@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 import { useAiLaunchSettings } from '../../queries/AiLaunchQueries'
 import { useChoresHistory } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
+import { isForToday, isOverdue } from '../../utils/ChoreAgenda'
 import {
   ChoreSorter,
   ChoreStatus,
@@ -133,14 +134,15 @@ const useHomeSummary = (
 
     const dueToday = scopedChores.filter(
       chore =>
+        // fork alexdev: also what is planned for today or in progress.
         chore.status !== ChoreStatus.PENDING_APPROVAL &&
-        chore.nextDueDate &&
-        moment(chore.nextDueDate).isSameOrAfter(now) &&
-        moment(chore.nextDueDate).isSameOrBefore(endOfToday),
+        isForToday(chore, now.toDate()) &&
+        !isOverdue(chore, now.toDate()),
     )
 
     const dueTomorrow = scopedChores.filter(
       chore =>
+        !dueToday.includes(chore) &&
         chore.status !== ChoreStatus.PENDING_APPROVAL &&
         chore.nextDueDate &&
         moment(chore.nextDueDate).isAfter(endOfToday) &&
@@ -149,6 +151,7 @@ const useHomeSummary = (
 
     const horizon = scopedChores.filter(
       chore =>
+        !dueToday.includes(chore) &&
         chore.status !== ChoreStatus.PENDING_APPROVAL &&
         chore.nextDueDate &&
         moment(chore.nextDueDate).isAfter(endOfTomorrow) &&

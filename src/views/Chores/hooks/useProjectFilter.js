@@ -25,7 +25,8 @@ export const useProjectFilter = (projects, projectsLoaded = false) => {
   }, [projects])
 
   const setSelectedProjectWithCache = useCallback(
-    project => {
+    // fork alexdev: dropFilter, when the project takes the place of a filter.
+    (project, { dropFilter = false } = {}) => {
       const finalProject = project || null
 
       setSelectedProject(finalProject)
@@ -41,6 +42,10 @@ export const useProjectFilter = (projects, projectsLoaded = false) => {
             params.set('project', String(finalProject.id))
           } else {
             params.delete('project')
+          }
+          if (dropFilter) {
+            params.delete('filterId')
+            params.delete('filter_id')
           }
           return params
         },

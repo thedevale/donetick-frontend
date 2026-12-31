@@ -1,19 +1,20 @@
 import { Archive } from '@mui/icons-material'
 import { Box, Checkbox, Chip, Typography } from '@mui/joy'
 
+import { useTaskPlace } from '../../hooks/useTaskPlace'
 import {
   getPriorityColor,
   getTextColorFromBackgroundColor,
 } from '../../utils/Colors.jsx'
 import { useDateFormatter } from '../../utils/DateFormatter'
 import { visibleLabels as getVisibleLabels } from '../../utils/Labels'
+import TaskPlace from '../components/TaskPlace'
 
 const ArchivedChoreCard = ({
   chore,
   isMultiSelectMode = false,
   isSelected = false,
   onSelectionToggle,
-  performers = [],
   // Undefined leaves the old `&:last-child` CSS rule in charge; pass
   // explicitly once a wrapper puts each card in its own single-child
   // container, where `:last-child` always matches.
@@ -23,9 +24,8 @@ const ArchivedChoreCard = ({
 }) => {
   const { formatRelative } = useDateFormatter()
 
-  const assigneeName = chore.assignedTo
-    ? performers.find(p => p.userId === chore.assignedTo)?.displayName
-    : null
+  // fork alexdev: the project, and who else has the task.
+  const { assigneeName, project } = useTaskPlace(chore)
 
   const publicLabels = getVisibleLabels(chore.labelsV2)
   const visibleLabels = publicLabels.slice(0, 2)
@@ -33,7 +33,8 @@ const ArchivedChoreCard = ({
     0,
     publicLabels.length - visibleLabels.length,
   )
-  const showMetaRow = Boolean(assigneeName) || visibleLabels.length > 0
+  const showMetaRow =
+    Boolean(assigneeName || project) || visibleLabels.length > 0
 
   return (
     <Box
@@ -162,7 +163,7 @@ const ArchivedChoreCard = ({
           </Box>
         </Box>
 
-        {/* Line 2: Assignee + labels — only rendered when there's something
+        {/* Line 2: Project + labels — only rendered when there's something
             to show, so most archived rows stay single-line. */}
         {showMetaRow && (
           <Box
@@ -175,15 +176,7 @@ const ArchivedChoreCard = ({
               mt: 0.25,
             }}
           >
-            {assigneeName && (
-              <Typography
-                level='body-xs'
-                color='text.secondary'
-                sx={{ fontSize: 11, lineHeight: 1.4 }}
-              >
-                {assigneeName}
-              </Typography>
-            )}
+            <TaskPlace chore={chore} />
 
             {visibleLabels.map(l => (
               <Chip

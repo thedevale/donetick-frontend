@@ -1229,7 +1229,8 @@
     "deleteMessage": "Le attività restano tutte, con scadenze, cronologia e completamenti: escono solo dal gruppo."
   },
   "taskStatus": {
-    "inProgress": "In corso"
+    "inProgress": "In corso",
+    "inProgressToday": "In corso · oggi"
   },
   "taskViews": {
     "label": "Viste di lavoro",
@@ -1238,6 +1239,8 @@
     "upcoming": "In arrivo"
   },
   "aiLaunch": {
+    "start": "Metti in corso",
+    "startHint": "In corso: la porta a oggi",
     "claude": "Claude",
     "chatgpt": "ChatGPT",
     "startOn": "Avvia su {{place}}",
@@ -1247,12 +1250,12 @@
     "tooLongTitle": "Testo troppo lungo, l'ho copiato",
     "tooLongMessage": "Apri {{place}} e incollalo nel messaggio.",
     "copiedToo": "Ho copiato anche il prompt: se {{place}} non lo mostra già scritto, incollalo.",
-    "startedTitle": "Segnata in corso",
+    "startedTitle": "In corso, da finire oggi",
     "startFailed": "Non sono riuscito a segnarla in corso",
     "cancel": "Annulla",
     "cancelStart": "Togli da in corso",
     "cancelledTitle": "Non è più in corso",
-    "cancelledMessage": "Scadenza e ripetizione sono rimaste come prima.",
+    "cancelledMessage": "Il giorno pianificato è tornato quello di prima. Scadenza e ripetizione non sono mai cambiate.",
     "cancelFailed": "Non sono riuscito ad annullare",
     "showTimer": "Mostra timer",
     "hideTimer": "Nascondi timer",

@@ -43,12 +43,29 @@ test('each task falls in the right view', () => {
     ],
     ['started, overdue', { nextDueDate: at(-1), status: 1 }, ['isInProgress']],
     ['paused, priority 1', { priority: 1, status: 2 }, ['isInProgress']],
+    [
+      'started, due in three days',
+      { nextDueDate: at(3), plannedDate: planned(0), status: 1 },
+      ['isInProgress'],
+    ],
   ]) {
     assert.deepEqual(
       views({ nextDueDate: null, priority: 0, status: 0, ...chore }),
       expected,
       name,
     )
+  }
+})
+
+test('what is in progress is for today until it is done', () => {
+  for (const [name, chore, expected] of [
+    ['started today', { plannedDate: planned(0), status: 1 }, true],
+    ['started yesterday', { plannedDate: planned(-1), status: 1 }, true],
+    ['paused, due later', { nextDueDate: at(9), status: 2 }, true],
+    ['then planned for later', { plannedDate: planned(2), status: 1 }, false],
+    ['not started, planned yesterday', { plannedDate: planned(-1) }, false],
+  ]) {
+    assert.equal(agenda.isForToday(chore, now), expected, name)
   }
 })
 

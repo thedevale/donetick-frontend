@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useCancelInProgress } from '../../hooks/useAiLaunch'
 import { useChorePermissions } from '../../hooks/useChorePermissions'
+import { isForToday } from '../../utils/ChoreAgenda'
 
 const InProgressChip = ({ chore, sx }) => {
   const { t } = useTranslation('chores')
@@ -18,7 +19,9 @@ const InProgressChip = ({ chore, sx }) => {
         display: 'inline-flex',
         alignItems: 'center',
         alignSelf: 'flex-start',
+        flexWrap: 'wrap',
         gap: 0.5,
+        maxWidth: '100%',
         position: 'relative',
         zIndex: 1,
         ...sx,
@@ -30,7 +33,11 @@ const InProgressChip = ({ chore, sx }) => {
         color='warning'
         startDecorator={<PlayCircleOutline />}
       >
-        {t('taskStatus.inProgress')}
+        {t(
+          isForToday(chore)
+            ? 'taskStatus.inProgressToday'
+            : 'taskStatus.inProgress',
+        )}
       </Chip>
       {permissions.complete && (
         <Button

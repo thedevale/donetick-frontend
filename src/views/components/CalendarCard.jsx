@@ -1,5 +1,5 @@
 import { CalendarMonth } from '@mui/icons-material'
-import { Avatar, Box, Chip, Grid, Typography } from '@mui/joy'
+import { Box, Chip, Grid, Typography } from '@mui/joy'
 import moment from 'moment'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -7,26 +7,16 @@ import { useNavigate } from 'react-router-dom'
 
 import AiLaunchButtons from '../../components/common/AiLaunchButtons'
 import { useLocalization } from '../../contexts/LocalizationContext'
-import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { getPriorityColor, TASK_COLOR } from '../../utils/Colors'
 import CalendarMonthly from './CalendarMonthly'
+import TaskPlace from './TaskPlace'
 
-const getAssigneeColor = (assignee, userProfile) => {
-  return assignee === userProfile.id
-    ? TASK_COLOR.ASSIGNED_TO_ME
-    : TASK_COLOR.ASSIGNED_TO_OTHER
-}
 const CalendarCard = ({ chores }) => {
   const { t } = useTranslation('chores')
-  const { data: userProfile } = useUserProfile()
   const { fmt } = useLocalization()
 
   const [selectedDate, setSeletedDate] = useState(null)
   const Navigate = useNavigate()
-
-  // Fetch circle members data to get assignee names
-  const { data: circleMembersData } = useCircleMembers()
-  const circleMembers = circleMembersData?.res || []
 
   // Auto-update selected calendar date when day changes
   useEffect(() => {
@@ -54,17 +44,6 @@ const CalendarCard = ({ chores }) => {
 
     return () => clearTimeout(timeout)
   }, [selectedDate])
-
-  // Helper function to get assignee display name
-  const getAssigneeName = assignedTo => {
-    if (assignedTo === userProfile.id) {
-      return userProfile.displayName
-    }
-    const assignee = circleMembers.find(member => member.userId === assignedTo)
-    return assignee
-      ? `${assignee.displayName}`
-      : t('calendarCard.assignedToOther')
-  }
 
   return (
     <div
@@ -298,37 +277,7 @@ const CalendarCard = ({ chores }) => {
                     >
                       {fmt.time(chore.nextDueDate)}
                     </Typography>
-                    {/* <Typography
-                      level='body-xs'
-                      sx={{
-                        color: getAssigneeColor(chore.assignedTo, userProfile),
-                      }}
-                    >
-                      {getAssigneeName(chore.assignedTo)}
-                    </Typography> */}
-                    <Chip
-                      variant='soft'
-                      color='neutral'
-                      size='sm'
-                      startDecorator={
-                        <Avatar
-                          src={
-                            circleMembers.find(
-                              member => member.userId === chore.assignedTo,
-                            )?.image
-                          }
-                        />
-                      }
-                      sx={{
-                        backgroundColor: getAssigneeColor(
-                          chore.assignedTo,
-                          userProfile,
-                        ),
-                        color: 'white',
-                      }}
-                    >
-                      {getAssigneeName(chore.assignedTo)}
-                    </Chip>
+                    <TaskPlace chore={chore} />
                     {/* fork alexdev */}
                     <AiLaunchButtons chore={chore} sx={{ ml: 'auto' }} />
                   </Box>

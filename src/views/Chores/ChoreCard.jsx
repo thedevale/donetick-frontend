@@ -1,7 +1,6 @@
 import {
   AllInclusive,
   Check,
-  Group,
   HourglassEmpty,
   Pause,
   PlayArrow,
@@ -51,6 +50,7 @@ import ChoreActionMenu, {
 } from '../components/ChoreActionMenu'
 import ChoreStatusChip from '../components/ChoreStatusChip'
 import PendingBadge from '../components/PendingBadge'
+import TaskPlace from '../components/TaskPlace'
 import WorkTypeChip from '../components/WorkTypeChip'
 
 // Hoisted so emotion isn't re-serializing an identical object for every row
@@ -75,7 +75,6 @@ const ChoreCard = ({
   // action menu; without it the card falls back to carrying its own.
   onOpenActionMenu,
   onSelectionToggle,
-  performers,
   // Multi-select props
   showActions = true,
   sx,
@@ -277,34 +276,7 @@ const ChoreCard = ({
                     />
                     {titleAfterLink}
                   </Typography>
-                  {chore.assignedTo && (
-                    <Box display='flex' alignItems='center' gap={0.5}>
-                      <Chip
-                        variant='outlined'
-                        startDecorator={
-                          <Avatar
-                            src={
-                              performers.find(
-                                p => p.userId === chore.assignedTo,
-                              )?.image
-                            }
-                          />
-                        }
-                      >
-                        {
-                          performers.find(p => p.userId === chore.assignedTo)
-                            ?.displayName
-                        }
-                      </Chip>
-                    </Box>
-                  )}
-                  {chore.assignedTo === null && (
-                    <Box display='flex' alignItems='center' gap={0.5}>
-                      <Chip variant='outlined' startDecorator={<Group />}>
-                        {t('choreCard.anyone')}
-                      </Chip>
-                    </Box>
-                  )}
+                  <TaskPlace chore={chore} sx={{ fontSize: 'sm' }} />
                   <ChoreStatusChip chore={chore} />
                   <Box key={`${chore.id}-labels`}>
                     {chore.priority > 0 && (
@@ -355,6 +327,7 @@ const ChoreCard = ({
                     <AiLaunchButtons
                       chore={chore}
                       iconSize={16}
+                      startLabel
                       sx={{
                         mr: 0.5,
                         top: 2,

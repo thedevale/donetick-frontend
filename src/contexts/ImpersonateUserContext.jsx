@@ -6,7 +6,15 @@ import {
   useState,
 } from 'react'
 
-const ImpersonateUserContext = createContext()
+const ImpersonateUserContext = createContext({
+  // fork alexdev: outside the provider nobody is impersonated.
+  impersonatedUser: null,
+  isImpersonating: false,
+  originalUser: null,
+  getEffectiveUser: currentUser => currentUser,
+  getImpersonationHeaders: () => ({}),
+  canImpersonate: () => false,
+})
 
 export const useImpersonateUser = () => useContext(ImpersonateUserContext)
 

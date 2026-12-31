@@ -14,6 +14,7 @@ import { LinkTypeIcon } from '../../../components/common/ExternalLinkChip'
 import { useLocalization } from '../../../contexts/LocalizationContext'
 import { useExternalLinkOpener } from '../../../hooks/useExternalLinkOpener'
 import { usePendingCommands } from '../../../hooks/usePendingCommands'
+import { useTaskPlace } from '../../../hooks/useTaskPlace'
 import { actionsWithoutPrompt } from '../../../utils/AiLaunch'
 import { getCompactItems } from '../../../utils/ChoreActions'
 import {
@@ -46,15 +47,12 @@ const ProjectBoardCard = memo(function ProjectBoardCard({
   isSelected,
   onOpenActionMenu,
   onSelectionToggle,
-  performers = [],
 }) {
   const { t } = useTranslation('chores')
   const { timeFormat } = useLocalization()
   const { data: pendingCommands } = usePendingCommands(chore.id)
-  const assignee = performers.find(item => item.userId === chore.assignedTo)
-  const assigneeName =
-    assignee?.displayName ||
-    (chore.assignedTo === null ? t('assignee.anyone') : null)
+  // fork alexdev: inside a project, only who else has the task.
+  const { assigneeName } = useTaskPlace(chore)
   // fork alexdev: all task links, two as buttons and the rest as +N.
   const { copyLink, openLink } = useExternalLinkOpener()
   const {

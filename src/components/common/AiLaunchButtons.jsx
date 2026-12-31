@@ -1,7 +1,11 @@
-// fork alexdev: the "Claude" and "ChatGPT" buttons every task has. Icons on the
+// fork alexdev: "In progress", which brings the task to today, and the "Claude" and "ChatGPT" buttons every task has. Icons on the
 // cards, full buttons in the details; right-click or long press copies the
 // prompt. The kind of work decides which one stands out and where Claude opens.
-import { AutoAwesome, ContentCopy } from '@mui/icons-material'
+import {
+  AutoAwesome,
+  ContentCopy,
+  PlayCircleOutline,
+} from '@mui/icons-material'
 import {
   Box,
   Button,
@@ -35,10 +39,25 @@ const BUTTONS = [
   { Icon: AutoAwesome, key: 'chatgpt', target: AI_TARGETS.chatgpt },
 ]
 
-const AiLaunchButtons = ({ chore, iconSize = 15, sx, variant = 'icon' }) => {
+const AiLaunchButtons = ({
+  chore,
+  iconSize = 15,
+  // Writes "In progress" out on the cards too; without it, an icon.
+  startLabel = false,
+  sx,
+  variant = 'icon',
+}) => {
   const { t } = useTranslation('chores')
-  const { copyPrompt, launch, opensCode, repositoryChoices, workType } =
-    useAiLaunch(chore)
+  const {
+    canStart,
+    copyPrompt,
+    isStarting,
+    launch,
+    markInProgress,
+    opensCode,
+    repositoryChoices,
+    workType,
+  } = useAiLaunch(chore)
 
   if (!chore?.id || chore.isActive === false) return null
 
@@ -138,6 +157,21 @@ const AiLaunchButtons = ({ chore, iconSize = 15, sx, variant = 'icon' }) => {
     )
   }
 
+  const startIcon = (
+    <PlayCircleOutline sx={{ color: 'warning.400', fontSize: iconSize }} />
+  )
+  const startProps = {
+    'aria-label': `${t('aiLaunch.start')}: ${chore.name}`,
+    color: 'neutral',
+    loading: isStarting,
+    onClick: event => {
+      stop(event)
+      markInProgress()
+    },
+    size: 'sm',
+    title: t('aiLaunch.startHint'),
+  }
+
   return (
     <Box
       component='span'
@@ -154,6 +188,43 @@ const AiLaunchButtons = ({ chore, iconSize = 15, sx, variant = 'icon' }) => {
         ...sx,
       }}
     >
+      {canStart &&
+        (isButton || startLabel ? (
+          <Button
+            {...startProps}
+            startDecorator={startIcon}
+            variant='outlined'
+            sx={
+              isButton
+                ? undefined
+                : {
+                    '--Button-gap': '4px',
+                    '@media (pointer: coarse)': { minHeight: 32 },
+                    alignSelf: 'center',
+                    fontSize: 11,
+                    fontWeight: 500,
+                    minHeight: 22,
+                    mr: 0.25,
+                    px: 0.75,
+                    py: 0,
+                    whiteSpace: 'nowrap',
+                  }
+            }
+          >
+            {t('aiLaunch.start')}
+          </Button>
+        ) : (
+          <IconButton
+            {...startProps}
+            variant='plain'
+            sx={{
+              '--IconButton-size': '28px',
+              '@media (pointer: coarse)': { '--IconButton-size': '36px' },
+            }}
+          >
+            {startIcon}
+          </IconButton>
+        ))}
       {BUTTONS.map(renderButton)}
       {isButton && (
         <IconButton

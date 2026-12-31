@@ -26,7 +26,12 @@ import {
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import {
+  useLocation,
+  useNavigate,
+  useNavigationType,
+  useSearchParams,
+} from 'react-router-dom'
 
 import EmptyState from '../../components/common/EmptyState'
 import KeyboardShortcutHint from '../../components/common/KeyboardShortcutHint'
@@ -37,6 +42,7 @@ import { useNavBarTitle } from '../../contexts/NavBarTitleContext'
 import { TEMPLATE_ENTRY_POINT } from '../../data/taskTemplates'
 import { useFilter } from '../../hooks/useFilter'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
+import { useAiLaunchSettings } from '../../queries/AiLaunchQueries'
 import { useChoreGroups } from '../../queries/ChoreGroupQueries'
 import { useChores } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
@@ -56,6 +62,7 @@ import {
   ChoreSorter,
   filterByProject,
 } from '../../utils/Chores'
+import { hasOwnView, opensDefaultView } from '../../utils/DefaultListView'
 import Priorities from '../../utils/Priorities'
 import { getSafeBottom } from '../../utils/SafeAreaUtils.js'
 import { isTaskView, TASK_VIEW_FILTER_DEFS } from '../../utils/TaskViews'
@@ -101,6 +108,9 @@ import { INSIGHT_FILTER_DEFS } from './SmartInsightsCard'
 // since the fragment ("assigned to you") cannot be slotted mid-sentence in
 // every language.
 const EMPTY_PROJECTS = []
+
+// fork alexdev: true until the list has been shown once since the app loaded.
+let isFirstPage = true
 
 const ASSIGNEE_FILTER_KEYS = [
   'assigned_to_me',
@@ -234,6 +244,11 @@ const MyChores = () => {
   // stale for one render. Keep its URL-sync effect from writing that old value
   // back over the new deep link and causing the two filters to oscillate.
   const applyingUrlFilterIdRef = useRef(null)
+  // fork alexdev: a saved filter named by the address and still to be applied.
+  const pendingSavedFilterRef = useRef(null)
+  // fork alexdev: 'wait' while the default view is to be opened but not known
+  // yet, then its id until the address names it.
+  const defaultViewRef = useRef(null)
   const openSectionsInitializedRef = useRef(
     localStorage.getItem('openChoreSections') !== null,
   )
@@ -315,7 +330,8 @@ const MyChores = () => {
 
   const handleProjectSelect = useCallback(
     project => {
-      setSelectedProjectWithCache(project)
+      // fork alexdev: or the filter still in the address would come back.
+      setSelectedProjectWithCache(project, { dropFilter: true })
       clearActiveFilter()
     },
     [clearActiveFilter, setSelectedProjectWithCache],
@@ -733,6 +749,52 @@ const MyChores = () => {
     setSearchParams(params, { replace: true })
   }, [searchParams, setSearchParams])
 
+  // fork alexdev: "Tasks" opens with the default view, when there is one and
+  // the address does not ask for something else.
+  const { key: locationKey } = useLocation()
+  const navigationType = useNavigationType()
+  const { data: serverSettings, isFetched: hasServerSettings } =
+    useAiLaunchSettings()
+  const lastLocationKeyRef = useRef(null)
+  useEffect(() => {
+    if (lastLocationKeyRef.current !== locationKey) {
+      if (
+        opensDefaultView({
+          firstPage: isFirstPage,
+          justOpened: lastLocationKeyRef.current === null,
+          navigationType,
+        })
+      ) {
+        defaultViewRef.current = 'wait'
+      }
+      lastLocationKeyRef.current = locationKey
+      isFirstPage = false
+    }
+    if (defaultViewRef.current !== 'wait') return
+    if (hasOwnView(searchParams)) {
+      defaultViewRef.current = null
+      return
+    }
+    if (!hasServerSettings) return
+    const id = serverSettings?.defaultFilterId
+    defaultViewRef.current = id ? String(id) : null
+    if (!id) return
+    clearQuickFilters()
+    setSearchTerm('')
+    setSelectedCalendarDate(null)
+    const params = new URLSearchParams(searchParams)
+    params.set('filterId', String(id))
+    setSearchParams(params, { replace: true })
+    // The setters above only run when a page is opened.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    locationKey,
+    navigationType,
+    searchParams,
+    serverSettings,
+    hasServerSettings,
+  ])
+
   // Read and apply filters from URL parameters
   useEffect(() => {
     // Check for filterId (camelCase) or filter_id (snake_case) for advanced filters
@@ -749,6 +811,13 @@ const MyChores = () => {
     // makes the two effects fight and flip between the old and new insight.
     const urlFilterIdChanged = lastUrlFilterIdRef.current !== rawFilterId
     lastUrlFilterIdRef.current = rawFilterId
+    if (urlFilterIdChanged) {
+      pendingSavedFilterRef.current =
+        typeof filterId === 'number' ? filterId : null
+      if (typeof filterId === 'number') {
+        applyingUrlFilterIdRef.current = rawFilterId
+      }
+    }
 
     // Restore smart insight temp filter from URL (e.g. on page reload)
     // Insight IDs are strings (e.g. 'overdue'), saved filter IDs are numeric
@@ -815,9 +884,12 @@ const MyChores = () => {
     if (!chores.length || !savedFilters.length) return
 
     // Handle advanced filter parameter
-    if (filterId && !activeFilterId) {
+    // fork alexdev: once per address, so that a filter taken off stays off, and
+    // also over another active one.
+    if (filterId && pendingSavedFilterRef.current === filterId) {
+      pendingSavedFilterRef.current = null
       const filter = savedFilters.find(f => f.id === filterId)
-      if (filter) {
+      if (filter && activeFilterId !== filterId) {
         applyCustomFilter(filterId)
         return
       }
@@ -863,12 +935,21 @@ const MyChores = () => {
     const params = new URLSearchParams(searchParams)
     const currentFilterId = params.get('filterId')
 
+    // fork alexdev: the default view is on its way.
+    if (defaultViewRef.current) {
+      if (defaultViewRef.current !== currentFilterId) return
+      defaultViewRef.current = null
+    }
+
     // URL → state takes one render. During that render `tempFilterMeta` still
     // describes the previously selected person/insight; writing it to the URL
     // would undo the incoming widget deep link. Once state catches up, release
     // the guard so normal in-app filter changes can keep syncing to the URL.
     if (applyingUrlFilterIdRef.current === currentFilterId) {
-      if (insightId === currentFilterId) {
+      if (
+        insightId === currentFilterId ||
+        (!insightId && !INSIGHT_FILTER_DEFS[currentFilterId])
+      ) {
         applyingUrlFilterIdRef.current = null
       }
       return

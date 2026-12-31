@@ -211,7 +211,7 @@ function launcher(task, { complete = true, copied = true } = {}) {
       window: { location: { origin: 'https://dt.example' } },
     },
   )
-  return { calls, launch: module.useAiLaunch(task).launch, notes }
+  return { calls, notes, ...module.useAiLaunch(task) }
 }
 const names = calls => calls.map(call => call[0])
 
@@ -225,6 +225,26 @@ test('a click opens the place, marks in progress and can be undone', async () =>
   )
   await notes[0].undoAction()
   assert.deepEqual(calls.at(-1), ['cancel', 42])
+})
+
+test('in progress needs no Claude nor ChatGPT, and can be undone', async () => {
+  const { calls, canStart, markInProgress, notes } = launcher(chore)
+  assert.equal(canStart, true)
+  await markInProgress()
+  assert.deepEqual(names(calls), ['start'], 'nothing opens')
+  await notes[0].undoAction()
+  assert.deepEqual(calls.at(-1), ['cancel', 42])
+
+  for (const [task, options] of [
+    [{ ...chore, status: 1 }],
+    [{ ...chore, isActive: false }],
+    [chore, { complete: false }],
+  ]) {
+    const other = launcher(task, options)
+    assert.equal(other.canStart, false)
+    await other.markInProgress()
+    assert.deepEqual(other.calls, [])
+  }
 })
 
 test('a task already started, or not yours, is opened and left as it is', async () => {

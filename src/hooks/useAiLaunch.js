@@ -92,14 +92,11 @@ export const useAiLaunch = chore => {
     })
   }
 
+  const canStart =
+    chore?.status === 0 && permissions.complete && chore.isActive !== false
+
   const markInProgress = async () => {
-    if (
-      chore.status !== 0 ||
-      !permissions.complete ||
-      chore.isActive === false
-    ) {
-      return
-    }
+    if (!canStart || startChore.isPending) return
     try {
       await startChore.mutateAsync(chore.id)
       showNotification?.({
@@ -180,8 +177,11 @@ export const useAiLaunch = chore => {
   }
 
   return {
+    canStart,
     copyPrompt,
+    isStarting: startChore.isPending,
     launch,
+    markInProgress,
     opensCode: opensClaudeCode(chore, settings),
     repositoryChoices: repositoryChoices(chore, settings, {
       desktop: isDesktop(),
