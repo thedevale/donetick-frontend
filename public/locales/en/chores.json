@@ -1251,7 +1251,8 @@
       "0": "Active",
       "1": "Started",
       "2": "In Progress",
-      "3": "Pending Approval"
+      "3": "Pending Approval",
+      "4": "Waiting"
     },
     "anyOf": "Any of",
     "include": "Include",
@@ -1622,7 +1623,8 @@
     "label": "Working views",
     "now": "To do now",
     "inProgress": "In progress",
-    "upcoming": "Coming up"
+    "upcoming": "Coming up",
+    "waiting": "Waiting"
   },
   "aiLaunch": {
     "start": "Set in progress",
@@ -1671,5 +1673,34 @@
     "automatic": "Back to the suggestion: {{type}}",
     "remove": "Remove the type",
     "failed": "Could not change the type"
+  },
+  "waiting": {
+    "action": "Waiting",
+    "hint": "Puts it aside: it comes back by itself to “To do now” on the day you choose. The due date does not change.",
+    "title": "Waiting until…",
+    "day": "Comes back on",
+    "tomorrow": "tomorrow",
+    "threeDays": "in 3 days",
+    "week": "in a week",
+    "dueToday": "Careful: it is due today. As soon as it is overdue it comes back to “To do now”.",
+    "dueFirst": "Careful: it is due before then ({{date}}), so it comes back that day.",
+    "who": "Who or what you are waiting for (optional)",
+    "whoPlaceholder": "For example: Mark's answer",
+    "start": "Put aside",
+    "close": "Close",
+    "until": "Waiting · back {{date}}",
+    "forWhom": "For: {{who}}",
+    "wasFor": "You were waiting for: {{who}}",
+    "returned": "It's back",
+    "resume": "Take it back now",
+    "cancel": "Cancel",
+    "change": "Change the wait",
+    "dismiss": "Remove the “It's back” mark",
+    "setTitle": "Waiting, back {{date}}",
+    "resumedTitle": "Back in to do now",
+    "cancelledTitle": "Wait cancelled, all as before",
+    "dismissedTitle": "Mark removed",
+    "undone": "Undone",
+    "failed": "The wait could not be changed"
   }
 }

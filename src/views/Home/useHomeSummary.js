@@ -12,6 +12,7 @@ import {
   priorityOrder,
 } from '../../utils/Chores'
 import { getFilterCount, getFilterOverdueCount } from '../../utils/FilterEngine'
+import { isWaiting } from '../../utils/Waiting'
 import { useFilters } from '../Filters/FilterQueries'
 import { useProjects } from '../Projects/ProjectQueries'
 
@@ -120,19 +121,25 @@ const useHomeSummary = (
     [chores, scope, userId],
   )
 
+  // fork alexdev: what is put aside asks for nothing until it comes back.
+  const actionableChores = useMemo(
+    () => scopedChores.filter(chore => !isWaiting(chore)),
+    [scopedChores],
+  )
+
   const summary = useMemo(() => {
     const now = moment()
     const endOfToday = moment().endOf('day')
     const endOfTomorrow = moment().add(1, 'day').endOf('day')
 
-    const overdue = scopedChores.filter(
+    const overdue = actionableChores.filter(
       chore =>
         chore.status !== ChoreStatus.PENDING_APPROVAL &&
         chore.nextDueDate &&
         moment(chore.nextDueDate).isBefore(now),
     )
 
-    const dueToday = scopedChores.filter(
+    const dueToday = actionableChores.filter(
       chore =>
         // fork alexdev: also what is planned for today or in progress.
         chore.status !== ChoreStatus.PENDING_APPROVAL &&
@@ -140,7 +147,7 @@ const useHomeSummary = (
         !isOverdue(chore, now.toDate()),
     )
 
-    const dueTomorrow = scopedChores.filter(
+    const dueTomorrow = actionableChores.filter(
       chore =>
         !dueToday.includes(chore) &&
         chore.status !== ChoreStatus.PENDING_APPROVAL &&
@@ -149,7 +156,7 @@ const useHomeSummary = (
         moment(chore.nextDueDate).isSameOrBefore(endOfTomorrow),
     )
 
-    const horizon = scopedChores.filter(
+    const horizon = actionableChores.filter(
       chore =>
         !dueToday.includes(chore) &&
         chore.status !== ChoreStatus.PENDING_APPROVAL &&
@@ -162,7 +169,7 @@ const useHomeSummary = (
 
     // Matches the "Pending Approval" insight already in SmartInsightsCard,
     // narrowed to the selected task scope like the other actionable buckets.
-    const needsReview = scopedChores.filter(
+    const needsReview = actionableChores.filter(
       chore => chore.status === ChoreStatus.PENDING_APPROVAL,
     )
 
@@ -190,7 +197,9 @@ const useHomeSummary = (
 
     // Scoped the same as overdue/dueToday/upcoming: a task with no due date
     // only appears here when it belongs to the selected task scope.
-    const unplanned = scopedChores.filter(chore => chore.nextDueDate === null)
+    const unplanned = actionableChores.filter(
+      chore => chore.nextDueDate === null,
+    )
 
     return {
       dueToday,
@@ -210,7 +219,7 @@ const useHomeSummary = (
         overdue,
       }),
     }
-  }, [chores, scopedChores])
+  }, [chores, actionableChores])
 
   /**
    * A week per person: what they finished, what is still open, and how much of
@@ -223,7 +232,6 @@ const useHomeSummary = (
 
     const history = historyData ?? []
     const weekStart = moment().startOf('day').subtract(HORIZON_DAYS, 'days')
-    const now = moment()
 
     const byMember = new Map()
     const entryFor = memberId => {
@@ -236,7 +244,7 @@ const useHomeSummary = (
       if (!chore.assignedTo) return
       const entry = entryFor(chore.assignedTo)
       entry.open += 1
-      if (chore.nextDueDate && moment(chore.nextDueDate).isBefore(now)) {
+      if (isOverdue(chore)) {
         entry.late += 1
       }
     })
@@ -273,7 +281,6 @@ const useHomeSummary = (
   const projectPulse = useMemo(() => {
     if (!projects.length) return []
 
-    const now = moment()
     const counts = new Map()
     scopedChores.forEach(chore => {
       // A task with no project belongs to the default project, which the rest
@@ -289,7 +296,7 @@ const useHomeSummary = (
       // when to do, which is a different problem from being late.
       if (!chore.nextDueDate) {
         entry.unplanned += 1
-      } else if (moment(chore.nextDueDate).isBefore(now)) {
+      } else if (isOverdue(chore)) {
         entry.late += 1
       }
       counts.set(projectId, entry)

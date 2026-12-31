@@ -18,4 +18,6 @@ export const saveTimerVisible = visible =>
  * started task keeps "Complete" there instead of turning it into "Pause".
  */
 export const quickActionStatus = (chore, timerVisible = isTimerVisible()) =>
-  !timerVisible && (chore.status === 1 || chore.status === 2) ? 0 : chore.status
+  (!timerVisible || chore.waiting) && (chore.status === 1 || chore.status === 2)
+    ? 0
+    : chore.status

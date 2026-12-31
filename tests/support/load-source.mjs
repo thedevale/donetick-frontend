@@ -26,6 +26,7 @@ export function loadSource(relativePath, modules = {}, globals = {}) {
     exports,
     require: name => {
       if (!modules[name] && /\/WorkTypes(\.js)?$/.test(name)) return workTypes()
+      if (!modules[name] && /\/Waiting(\.js)?$/.test(name)) return waiting()
       if (!modules[name]) throw new Error(`Unexpected import: ${name}`)
       return modules[name]
     },
@@ -39,6 +40,8 @@ export const workTypes = () =>
   (workTypesModule ??= loadSource('src/utils/WorkTypes.js'))
 
 const projectAccess = () => loadSource('src/utils/ProjectAccess.js')
+
+export const waiting = () => loadSource('src/utils/Waiting.js')
 
 /** The real permission rules, as used by useChorePermissions. */
 export const loadChoreAccess = () =>

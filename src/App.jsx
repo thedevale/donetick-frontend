@@ -34,11 +34,13 @@ import useLocalNotificationSync from './hooks/useLocalNotificationSync'
 import useOnboardingGate from './hooks/useOnboardingGate'
 import useStatusBar from './hooks/useStatusBar'
 import { useSyncOnReconnect } from './hooks/useSyncOnReconnect'
+import { useWaitingRefresh } from './hooks/useWaiting'
 import { useResource } from './queries/ResourceQueries'
 import { GlobalSearchProvider } from './search/GlobalSearchContext'
 import { recordRoute } from './service/DiagnosticsSession'
 import ChoreGroupPickerModal from './views/components/ChoreGroupPickerModal'
 import NetworkBanner from './views/components/NetworkBanner'
+import WaitingDialog from './views/components/WaitingDialog'
 
 const add = className => {
   document.getElementById('root').classList.add(className)
@@ -181,6 +183,7 @@ const AppContent = () => {
   useAnalyticsIdentity()
   useAppBadgeSync()
   useLocalNotificationSync()
+  useWaitingRefresh() // fork alexdev
 
   // Every route renders through this Outlet, so one listener here gives crash
   // reports the trail that led to the failure.
@@ -201,8 +204,9 @@ const AppContent = () => {
       <div>
         <>
           <TimezonePrompt />
-          {/* fork alexdev: the one "Move to a group" dialog */}
+          {/* fork alexdev: the one "Move to a group" dialog, and "Waiting" */}
           <ChoreGroupPickerModal />
+          <WaitingDialog />
           <NavBarTitleProvider>
             <GlobalQuickAdd>
               <Box

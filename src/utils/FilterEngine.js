@@ -2,11 +2,13 @@ import {
   isForThisWeek,
   isForToday,
   isInProgress,
+  isOverdue,
   isToDoNow,
   isUpcoming,
   plannedDay,
 } from './ChoreAgenda.js'
 import { customDueDateBounds } from './CustomDueDate.js'
+import { hasReturned, isWaiting, WAITING_STATUS } from './Waiting.js'
 import { NO_WORK_TYPE, workTypeOf } from './WorkTypes.js'
 
 /**
@@ -146,7 +148,13 @@ const evaluatePriority = (chore, operator, value) => {
  */
 const evaluateStatus = (chore, operator, value) => {
   const statuses = Array.isArray(value) ? value : [value]
-  const choreStatus = chore.status || 0
+  // fork alexdev: while it waits, and until somebody takes it up again, what
+  // it was before does not count.
+  const choreStatus = isWaiting(chore)
+    ? WAITING_STATUS
+    : hasReturned(chore)
+      ? 0
+      : chore.status || 0
 
   switch (operator) {
     case 'is':
@@ -183,6 +191,7 @@ const evaluateDueDate = (chore, operator, value) => {
   if (operator === 'isToDoNow') return isToDoNow(chore)
   if (operator === 'isInProgress') return isInProgress(chore)
   if (operator === 'isUpcoming') return isUpcoming(chore)
+  if (operator === 'isWaiting') return isWaiting(chore)
 
   // Handle "no due date" case
   if (operator === 'hasNoDueDate') {
@@ -443,8 +452,7 @@ export const getFilterCount = (chores, filter, context = {}) => {
 export const getFilterOverdueCount = (chores, filter, context = {}) => {
   const filtered = applyFilter(chores, filter, context)
   return filtered.filter(chore => {
-    if (!chore.nextDueDate) return false
-    return new Date(chore.nextDueDate) < new Date()
+    return isOverdue(chore) // fork alexdev: not while put aside
   }).length
 }
 

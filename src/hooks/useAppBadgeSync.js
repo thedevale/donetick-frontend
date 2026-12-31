@@ -6,6 +6,7 @@ import { useChores } from '../queries/ChoreQueries'
 import { useUserProfile } from '../queries/UserQueries'
 import { setAppBadgeCount } from '../utils/AppBadge'
 import { ChoreStatus } from '../utils/Chores'
+import { isWaiting } from '../utils/Waiting'
 import { useAuth } from './useAuth.jsx'
 
 /**
@@ -31,6 +32,7 @@ const useAppBadgeSync = () => {
     return chores.filter(
       chore =>
         chore.status !== ChoreStatus.PENDING_APPROVAL &&
+        !isWaiting(chore) && // fork alexdev
         chore.nextDueDate &&
         (!chore.assignedTo || chore.assignedTo === userId) &&
         moment(chore.nextDueDate).isSameOrBefore(endOfToday),

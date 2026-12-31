@@ -2,11 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import {
   CancelStart,
+  CancelWaiting,
   ClearChoreTimer,
   DeleteTimeSession,
   GetChoreTimer,
   PauseChore,
   ResetChoreTimer,
+  SetWaiting,
   StartChore,
   UpdateTimeSession,
 } from '../utils/Fetcher'
@@ -47,7 +49,7 @@ const publishTimerState = async (queryClient, choreId, result) => {
   // Timer mutations return a summary, not a full session. Only patch an
   // existing session; don't invent an ID or pause log for a new timer.
   queryClient.setQueryData(['choreTimer', id], data =>
-    data?.res
+    data?.res && 'duration' in patch
       ? {
           ...data,
           res: {
@@ -97,6 +99,24 @@ export const useCancelStart = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: id => timerMutation(CancelStart, id),
+    onSuccess: (data, id) => publishTimerState(queryClient, id, data),
+  })
+}
+
+// fork alexdev: putting a task aside, and back.
+export const useSetWaiting = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ body, id }) =>
+      timerMutation(choreId => SetWaiting(choreId, body), id),
+    onSuccess: (data, { id }) => publishTimerState(queryClient, id, data),
+  })
+}
+
+export const useCancelWaiting = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: id => timerMutation(CancelWaiting, id),
     onSuccess: (data, id) => publishTimerState(queryClient, id, data),
   })
 }

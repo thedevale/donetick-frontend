@@ -10,9 +10,10 @@ import { Box, Button, Chip, Sheet, Typography } from '@mui/joy'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { isForThisWeek, isForToday } from '../../utils/ChoreAgenda'
+import { isForThisWeek, isForToday, isOverdue } from '../../utils/ChoreAgenda'
 import { TASK_COLOR } from '../../utils/Colors'
 import { TASK_VIEW_FILTER_DEFS } from '../../utils/TaskViews'
+import { WAITING_STATUS } from '../../utils/Waiting'
 
 // Home's triage tiles (overdue / due-today / coming-up) only count chores
 // that are "mine" — unassigned or assigned to me — and exclude anything
@@ -21,7 +22,11 @@ import { TASK_VIEW_FILTER_DEFS } from '../../utils/TaskViews'
 // conditions, or clicking a tile opens a wider set than the number it showed.
 const MINE_NOT_PENDING_APPROVAL = [
   { type: 'assignee', operator: 'is', value: 'available_for_me' },
-  { type: 'status', operator: 'isNot', value: 3 },
+  { type: 'status', operator: 'isNot', value: [3, WAITING_STATUS] },
+]
+// fork alexdev: a task put aside is not to be dealt with now.
+const NOT_WAITING = [
+  { type: 'status', operator: 'isNot', value: WAITING_STATUS },
 ]
 
 // Static insight filter definitions – used for URL restoration
@@ -57,6 +62,7 @@ export const INSIGHT_FILTER_DEFS = {
           operator: 'anyOf',
           value: ['isDueToday', 'isDueTomorrow'],
         },
+        ...NOT_WAITING,
       ],
       operator: 'AND',
     },
@@ -71,7 +77,10 @@ export const INSIGHT_FILTER_DEFS = {
   unplanned: {
     name: 'Unplanned',
     filter: {
-      conditions: [{ type: 'dueDate', operator: 'hasNoDueDate', value: null }],
+      conditions: [
+        { type: 'dueDate', operator: 'hasNoDueDate', value: null },
+        ...NOT_WAITING,
+      ],
       operator: 'AND',
     },
   },
@@ -105,6 +114,7 @@ export const INSIGHT_FILTER_DEFS = {
           operator: 'anyOf',
           value: ['isOverdue', 'isDueThisWeek'],
         },
+        ...NOT_WAITING,
       ],
       operator: 'AND',
     },
@@ -146,9 +156,7 @@ const SmartInsightsCard = ({
     const detectedInsights = []
 
     // 1. Overdue tasks (Highest Priority)
-    const overdueTasks = chores.filter(
-      chore => chore.nextDueDate && new Date(chore.nextDueDate) < now,
-    )
+    const overdueTasks = chores.filter(chore => isOverdue(chore, now))
     if (overdueTasks.length > 0) {
       detectedInsights.push({
         id: 'overdue',
@@ -166,6 +174,7 @@ const SmartInsightsCard = ({
               operator: 'isOverdue',
               value: null,
             },
+            ...NOT_WAITING,
           ],
           operator: 'AND',
         },

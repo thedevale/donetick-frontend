@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import EmptyState from '../../components/common/EmptyState'
 import { useCircleMembers } from '../../queries/UserQueries'
+import { isInProgress, isOverdue } from '../../utils/ChoreAgenda'
 import { TASK_COLOR } from '../../utils/Colors'
 import { resolvePhotoURL } from '../../utils/Helpers'
 
@@ -53,13 +54,10 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
         if (chore.status === 3) {
           // Pending approval/review
           assignee.pendingReview++
-        } else if (chore.status === 1 || chore.status === 2) {
+        } else if (isInProgress(chore)) {
           // In progress (started or paused)
           assignee.inProgress++
-        } else if (
-          chore.nextDueDate &&
-          new Date(chore.nextDueDate) < new Date()
-        ) {
+        } else if (isOverdue(chore)) {
           // Overdue - past due date
           assignee.overdue++
         } else {

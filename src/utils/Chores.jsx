@@ -1,6 +1,8 @@
 import moment from 'moment'
 
+import { isInProgress } from './ChoreAgenda'
 import { TASK_COLOR } from './Colors.jsx'
+import { hasReturned, isWaiting } from './Waiting'
 
 export const priorityOrder = [1, 2, 3, 4, 0]
 // ChoreGrouperOptions enum:
@@ -163,12 +165,20 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
         Future: [],
         Overdue: [],
         Anytime: [],
+        Waiting: [], // fork alexdev
       }
       chores.forEach(chore => {
-        if (chore.status === 1 || chore.status === 2) {
+        if (isWaiting(chore)) {
+          groupRaw['Waiting'].push(chore)
+        } else if (isInProgress(chore)) {
           groupRaw['Started'].push(chore)
         } else if (chore.status === 3) {
           groupRaw['PendingApproval'].push(chore)
+        } else if (
+          hasReturned(chore) &&
+          !(chore.nextDueDate && new Date(chore.nextDueDate) < new Date())
+        ) {
+          groupRaw['Today'].push(chore)
         } else if (chore.nextDueDate === null) {
           groupRaw['Anytime'].push(chore)
         } else if (new Date(chore.nextDueDate) < new Date()) {
@@ -260,6 +270,13 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
         groups.push({
           name: 'Anytime',
           content: groupRaw['Anytime'],
+          color: TASK_COLOR.ANYTIME,
+        })
+      }
+      if (groupRaw['Waiting'].length > 0) {
+        groups.push({
+          name: 'Waiting',
+          content: groupRaw['Waiting'],
           color: TASK_COLOR.ANYTIME,
         })
       }

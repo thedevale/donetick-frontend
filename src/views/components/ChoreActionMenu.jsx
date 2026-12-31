@@ -8,6 +8,7 @@ import {
   DriveFileMove,
   Edit,
   Flag,
+  HourglassEmpty,
   ManageSearch,
   MoreTime,
   MoreVert,
@@ -45,6 +46,7 @@ import LABEL_COLORS, {
 import { isOfficialDonetickInstanceSync } from '../../utils/FeatureToggle'
 import Priorities from '../../utils/Priorities'
 import { getIconComponent } from '../../utils/ProjectIcons'
+import { isWaiting, openWaitingDialog } from '../../utils/Waiting'
 import { useProjects } from '../Projects/ProjectQueries'
 import { ProjectAccessIcon } from '../Projects/ProjectVisibilityField'
 
@@ -113,6 +115,11 @@ const ChoreActionMenu = ({
     ...(!permissions.archive ? ['archive'] : []),
     ...(!permissions.delegate ? ['delegate'] : []),
     ...(completionUnavailable ? ['completeNote', 'completePast'] : []),
+    ...(!permissions.complete ||
+    chore?.isActive === false ||
+    chore?.status === 3
+      ? ['waiting']
+      : []),
   ]
   const [isOfficialInstance, setIsOfficialInstance] = useState(false)
   const navigate = useNavigate()
@@ -314,6 +321,13 @@ const ChoreActionMenu = ({
       ...item,
       onClick: () => onAction?.(item.key, chore),
     })),
+    // fork alexdev: put aside until a day, or change that day.
+    {
+      key: 'waiting',
+      icon: <HourglassEmpty />,
+      label: t(isWaiting(chore) ? 'waiting.change' : 'waiting.action'),
+      onClick: () => openWaitingDialog(chore),
+    },
     {
       key: 'completeNote',
       icon: <NoteAdd />,

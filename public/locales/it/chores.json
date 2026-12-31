@@ -1019,7 +1019,8 @@
       "0": "Attiva",
       "1": "Avviata",
       "2": "In corso",
-      "3": "In attesa di approvazione"
+      "3": "In attesa di approvazione",
+      "4": "In attesa"
     },
     "anyOf": "Uno qualsiasi di",
     "include": "Includi",
@@ -1236,7 +1237,8 @@
     "label": "Viste di lavoro",
     "now": "Da fare adesso",
     "inProgress": "In corso",
-    "upcoming": "In arrivo"
+    "upcoming": "In arrivo",
+    "waiting": "In attesa"
   },
   "aiLaunch": {
     "start": "Metti in corso",
@@ -1285,5 +1287,34 @@
     "automatic": "Torna alla proposta: {{type}}",
     "remove": "Togli il tipo",
     "failed": "Non sono riuscito a cambiare il tipo"
+  },
+  "waiting": {
+    "action": "In attesa",
+    "hint": "La metto da parte: torna da sola in «Da fare adesso» nel giorno che scegli. La scadenza non cambia.",
+    "title": "In attesa fino a…",
+    "day": "Torna il giorno",
+    "tomorrow": "domani",
+    "threeDays": "tra 3 giorni",
+    "week": "tra una settimana",
+    "dueToday": "Attenzione: scade oggi. Appena scade torna in «Da fare adesso».",
+    "dueFirst": "Attenzione: scade prima ({{date}}), quindi torna già quel giorno.",
+    "who": "Chi o cosa aspetti (facoltativo)",
+    "whoPlaceholder": "Per esempio: la risposta di Marco",
+    "start": "Metti in attesa",
+    "close": "Chiudi",
+    "until": "In attesa · torna {{date}}",
+    "forWhom": "Aspetti: {{who}}",
+    "wasFor": "Aspettavi: {{who}}",
+    "returned": "È tornata",
+    "resume": "Riprendi ora",
+    "cancel": "Annulla",
+    "change": "Cambia l'attesa",
+    "dismiss": "Togli il segno «È tornata»",
+    "setTitle": "In attesa, torna {{date}}",
+    "resumedTitle": "È di nuovo da fare adesso",
+    "cancelledTitle": "Attesa annullata, è come prima",
+    "dismissedTitle": "Segno tolto",
+    "undone": "Annullato",
+    "failed": "Non sono riuscito a cambiare l'attesa"
   }
 }

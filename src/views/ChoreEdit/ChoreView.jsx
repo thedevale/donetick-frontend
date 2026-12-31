@@ -65,6 +65,7 @@ import { useCircleMembers, useUserProfile } from '../../queries/UserQueries.jsx'
 import { useNotification } from '../../service/NotificationProvider'
 import { actionsWithoutPrompt } from '../../utils/AiLaunch'
 import { actionLink, sortActions } from '../../utils/ChoreActions'
+import { isInProgress } from '../../utils/ChoreAgenda'
 import { getDueDateChipText, isAllDayDue } from '../../utils/ChoreCardHelpers'
 import { ChoreStatus, notInCompletionWindow } from '../../utils/Chores.jsx'
 import {
@@ -929,35 +930,39 @@ const ChoreView = () => {
             iconSize={16}
             sx={{ width: '100%', my: 0.5 }}
           />
-          {[ChoreStatus.ACTIVE, ChoreStatus.PAUSED].includes(chore.status) &&
-            chore.isActive !== false && (
-              <Box
-                sx={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 0.5,
-                  width: '100%',
+          {chore.waiting && chore.status !== ChoreStatus.PENDING_APPROVAL && (
+            <Box
+              sx={{ display: 'flex', justifyContent: 'center', width: '100%' }}
+            >
+              <ChoreStatusChip chore={chore} />
+            </Box>
+          )}
+          {isInProgress(chore) && chore.isActive !== false && (
+            <Box
+              sx={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 0.5,
+                width: '100%',
+              }}
+            >
+              <InProgressChip chore={chore} sx={{ alignSelf: 'center' }} />
+              <Button
+                size='sm'
+                variant='plain'
+                color='neutral'
+                onClick={() => {
+                  saveTimerVisible(!timerVisible)
+                  setTimerVisible(!timerVisible)
                 }}
+                sx={{ minHeight: 24, px: 0.75, py: 0, fontSize: 'xs' }}
               >
-                <InProgressChip chore={chore} sx={{ alignSelf: 'center' }} />
-                <Button
-                  size='sm'
-                  variant='plain'
-                  color='neutral'
-                  onClick={() => {
-                    saveTimerVisible(!timerVisible)
-                    setTimerVisible(!timerVisible)
-                  }}
-                  sx={{ minHeight: 24, px: 0.75, py: 0, fontSize: 'xs' }}
-                >
-                  {t(
-                    timerVisible ? 'aiLaunch.hideTimer' : 'aiLaunch.showTimer',
-                  )}
-                </Button>
-              </Box>
-            )}
+                {t(timerVisible ? 'aiLaunch.hideTimer' : 'aiLaunch.showTimer')}
+              </Button>
+            </Box>
+          )}
           {choreActions.length > 0 && (
             <Box
               sx={{

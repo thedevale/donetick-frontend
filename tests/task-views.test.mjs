@@ -84,6 +84,13 @@ test('the filter engine and the start page know the views', () => {
       priority: 0,
       status: 0,
     },
+    {
+      id: 4,
+      nextDueDate: null,
+      priority: 1,
+      status: 0,
+      waiting: { since: new Date().toISOString(), until: '9999-12-31' },
+    },
   ]
   const found = TASK_VIEWS.map(view =>
     engine
@@ -91,7 +98,7 @@ test('the filter engine and the start page know the views', () => {
       .map(chore => chore.id)
       .join(),
   )
-  assert.equal(found.join('|'), '1|2|3')
+  assert.equal(found.join('|'), '1|2|3|4')
 
   const saved = {}
   const config = loadSource(

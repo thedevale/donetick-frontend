@@ -211,6 +211,22 @@ const CancelStart = id => {
   })
 }
 
+// fork alexdev: puts a task aside until a day, or takes it back now.
+const SetWaiting = (id, body) => {
+  return ActionFetch(`/chores/${id}/waiting`, {
+    method: 'PUT',
+    headers: HEADERS(),
+    body: JSON.stringify(body),
+  })
+}
+
+const CancelWaiting = id => {
+  return ActionFetch(`/chores/${id}/waiting`, {
+    method: 'DELETE',
+    headers: HEADERS(),
+  })
+}
+
 const PauseChore = id => {
   return ActionFetch(`/chores/${id}/pause`, {
     method: 'PUT',
@@ -1327,6 +1343,7 @@ export {
   AssignChoreGroup,
   CancelStart,
   CancelSubscription,
+  CancelWaiting,
   ChangePassword,
   CheckUserDeletion,
   ClearChoreTimer,
@@ -1436,6 +1453,7 @@ export {
   SaveChore,
   SaveThing,
   SetupMFA,
+  SetWaiting,
   SetWorkType,
   SignAssetURL,
   signUp,

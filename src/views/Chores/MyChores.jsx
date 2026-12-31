@@ -48,7 +48,7 @@ import { useChores } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { consumePendingShare } from '../../service/ShareTargetService'
-import { isForThisWeek, isForToday } from '../../utils/ChoreAgenda'
+import { isForThisWeek, isForToday, isOverdue } from '../../utils/ChoreAgenda'
 import { openChoreGroupPicker } from '../../utils/ChoreGroupPicker'
 import {
   groupSections,
@@ -483,7 +483,7 @@ const MyChores = () => {
           const d = item.nextDueDate ? new Date(item.nextDueDate) : null
           switch (value) {
             case 'Overdue':
-              return d !== null && d < now
+              return isOverdue(item, now)
             // fork alexdev: planned day and due date together.
             case 'Due today':
               return isForToday(item, now)

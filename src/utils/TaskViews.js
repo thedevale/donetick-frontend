@@ -1,7 +1,8 @@
 import { WORK_TYPE_FILTER_DEFS } from './WorkTypes'
 
-// fork alexdev: the three working views of the task list. They are fixed
-// filters, next to the saved ones, reachable as /chores?filterId=<id>.
+// fork alexdev: the working views of the task list. They are fixed filters,
+// next to the saved ones, reachable as /chores?filterId=<id>. "Waiting" only
+// shows up while something waits.
 export const TASK_VIEWS = [
   { id: 'todo-now', operator: 'isToDoNow', labelKey: 'taskViews.now' },
   {
@@ -10,6 +11,12 @@ export const TASK_VIEWS = [
     labelKey: 'taskViews.inProgress',
   },
   { id: 'upcoming', operator: 'isUpcoming', labelKey: 'taskViews.upcoming' },
+  {
+    id: 'waiting',
+    operator: 'isWaiting',
+    labelKey: 'taskViews.waiting',
+    hideEmpty: true,
+  },
 ]
 
 export const isTaskView = id => TASK_VIEWS.some(view => view.id === id)

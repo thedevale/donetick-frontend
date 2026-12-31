@@ -18,6 +18,7 @@ import { plannedDay } from '../utils/ChoreAgenda'
 import { isAllDayDue } from '../utils/ChoreCardHelpers'
 import { copyText } from '../utils/Clipboard'
 import { openClaudeApp, openWebPage } from '../utils/ExternalLinks'
+import { isWaiting } from '../utils/Waiting'
 import { workTypeOf } from '../utils/WorkTypes'
 import { useProjects } from '../views/Projects/ProjectQueries'
 import { useChorePermissions } from './useChorePermissions'
@@ -92,8 +93,11 @@ export const useAiLaunch = chore => {
     })
   }
 
-  const canStart =
-    chore?.status === 0 && permissions.complete && chore.isActive !== false
+  // Asking Claude about a task put aside does not take it back; one that came
+  // back starts again, even if it was in progress before.
+  const isOpen =
+    permissions.complete && chore?.isActive !== false && !isWaiting(chore)
+  const canStart = isOpen && (chore?.status === 0 || Boolean(chore?.waiting))
 
   const markInProgress = async () => {
     if (!canStart || startChore.isPending) return
@@ -178,6 +182,7 @@ export const useAiLaunch = chore => {
 
   return {
     canStart,
+    canWait: isOpen && chore?.status !== 3,
     copyPrompt,
     isStarting: startChore.isPending,
     launch,

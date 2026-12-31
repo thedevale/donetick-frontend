@@ -1,5 +1,11 @@
-// fork alexdev: "To do now", "In progress" and "Coming up", with how many.
-import { Bolt, PlayCircleOutline, Upcoming } from '@mui/icons-material'
+// fork alexdev: "To do now", "In progress" and "Coming up", with how many, and
+// "Waiting" while something waits.
+import {
+  Bolt,
+  HourglassEmpty,
+  PlayCircleOutline,
+  Upcoming,
+} from '@mui/icons-material'
 import { Box, Chip } from '@mui/joy'
 import { useTranslation } from 'react-i18next'
 
@@ -10,6 +16,7 @@ const ICONS = {
   'in-progress': PlayCircleOutline,
   'todo-now': Bolt,
   upcoming: Upcoming,
+  waiting: HourglassEmpty,
 }
 
 const TaskViewChips = ({ activeId, chores, onSelect }) => {
@@ -24,6 +31,8 @@ const TaskViewChips = ({ activeId, chores, onSelect }) => {
       {TASK_VIEWS.map(view => {
         const Icon = ICONS[view.id]
         const isActive = activeId === view.id
+        const count = applyFilter(chores, taskViewFilter(view)).length
+        if (view.hideEmpty && count === 0 && !isActive) return null
         return (
           <Chip
             key={view.id}
@@ -31,9 +40,7 @@ const TaskViewChips = ({ activeId, chores, onSelect }) => {
             variant={isActive ? 'solid' : 'soft'}
             color={isActive ? 'primary' : 'neutral'}
             startDecorator={<Icon sx={{ fontSize: 16 }} />}
-            endDecorator={String(
-              applyFilter(chores, taskViewFilter(view)).length,
-            )}
+            endDecorator={String(count)}
             onClick={() => onSelect(view.id)}
             slotProps={{ action: { 'aria-pressed': isActive } }}
             sx={{ height: 34, px: 1.25, fontWeight: isActive ? 600 : 500 }}

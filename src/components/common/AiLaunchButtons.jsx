@@ -1,9 +1,11 @@
-// fork alexdev: "In progress", which brings the task to today, and the "Claude" and "ChatGPT" buttons every task has. Icons on the
+// fork alexdev: "In progress", which brings the task to today, "Waiting", which
+// puts it aside, and the "Claude" and "ChatGPT" buttons every task has. Icons on the
 // cards, full buttons in the details; right-click or long press copies the
 // prompt. The kind of work decides which one stands out and where Claude opens.
 import {
   AutoAwesome,
   ContentCopy,
+  HourglassEmpty,
   PlayCircleOutline,
 } from '@mui/icons-material'
 import {
@@ -21,6 +23,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useAiLaunch } from '../../hooks/useAiLaunch'
 import { AI_TARGETS } from '../../utils/AiLaunch'
+import { openWaitingDialog } from '../../utils/Waiting'
 
 const ClaudeIcon = props => (
   <SvgIcon {...props} viewBox='0 0 24 24'>
@@ -42,7 +45,7 @@ const BUTTONS = [
 const AiLaunchButtons = ({
   chore,
   iconSize = 15,
-  // Writes "In progress" out on the cards too; without it, an icon.
+  // Writes "In progress" and "Waiting" out on the cards too; without it, icons.
   startLabel = false,
   sx,
   variant = 'icon',
@@ -50,6 +53,7 @@ const AiLaunchButtons = ({
   const { t } = useTranslation('chores')
   const {
     canStart,
+    canWait,
     copyPrompt,
     isStarting,
     launch,
@@ -157,19 +161,59 @@ const AiLaunchButtons = ({
     )
   }
 
-  const startIcon = (
-    <PlayCircleOutline sx={{ color: 'warning.400', fontSize: iconSize }} />
-  )
-  const startProps = {
-    'aria-label': `${t('aiLaunch.start')}: ${chore.name}`,
-    color: 'neutral',
-    loading: isStarting,
-    onClick: event => {
-      stop(event)
-      markInProgress()
-    },
-    size: 'sm',
-    title: t('aiLaunch.startHint'),
+  // "In progress" and "Waiting": words on the cards that have room, or icons.
+  const renderAction = ({ Icon, color, hint, label, loading, onClick }) => {
+    const icon = <Icon sx={{ color, fontSize: iconSize }} />
+    const props = {
+      'aria-label': `${label}: ${chore.name}`,
+      color: 'neutral',
+      loading,
+      onClick: event => {
+        stop(event)
+        onClick()
+      },
+      size: 'sm',
+      title: hint,
+    }
+    if (!isButton && !startLabel) {
+      return (
+        <IconButton
+          {...props}
+          variant='plain'
+          sx={{
+            '--IconButton-size': '28px',
+            '@media (pointer: coarse)': { '--IconButton-size': '36px' },
+          }}
+        >
+          {icon}
+        </IconButton>
+      )
+    }
+    return (
+      <Button
+        {...props}
+        startDecorator={icon}
+        variant='outlined'
+        sx={
+          isButton
+            ? undefined
+            : {
+                '--Button-gap': '4px',
+                '@media (pointer: coarse)': { minHeight: 32 },
+                alignSelf: 'center',
+                fontSize: 11,
+                fontWeight: 500,
+                minHeight: 22,
+                mr: 0.25,
+                px: 0.75,
+                py: 0,
+                whiteSpace: 'nowrap',
+              }
+        }
+      >
+        {label}
+      </Button>
+    )
   }
 
   return (
@@ -184,47 +228,32 @@ const AiLaunchButtons = ({
               gap: 0.75,
               justifyContent: 'center',
             }
-          : { display: 'inline-flex', flexShrink: 0, position: 'relative' }),
+          : {
+              display: 'inline-flex',
+              flexWrap: 'wrap',
+              maxWidth: '100%',
+              position: 'relative',
+            }),
         ...sx,
       }}
     >
       {canStart &&
-        (isButton || startLabel ? (
-          <Button
-            {...startProps}
-            startDecorator={startIcon}
-            variant='outlined'
-            sx={
-              isButton
-                ? undefined
-                : {
-                    '--Button-gap': '4px',
-                    '@media (pointer: coarse)': { minHeight: 32 },
-                    alignSelf: 'center',
-                    fontSize: 11,
-                    fontWeight: 500,
-                    minHeight: 22,
-                    mr: 0.25,
-                    px: 0.75,
-                    py: 0,
-                    whiteSpace: 'nowrap',
-                  }
-            }
-          >
-            {t('aiLaunch.start')}
-          </Button>
-        ) : (
-          <IconButton
-            {...startProps}
-            variant='plain'
-            sx={{
-              '--IconButton-size': '28px',
-              '@media (pointer: coarse)': { '--IconButton-size': '36px' },
-            }}
-          >
-            {startIcon}
-          </IconButton>
-        ))}
+        renderAction({
+          Icon: PlayCircleOutline,
+          color: 'warning.400',
+          hint: t('aiLaunch.startHint'),
+          label: t('aiLaunch.start'),
+          loading: isStarting,
+          onClick: markInProgress,
+        })}
+      {canWait &&
+        renderAction({
+          Icon: HourglassEmpty,
+          color: 'text.tertiary',
+          hint: t('waiting.hint'),
+          label: t('waiting.action'),
+          onClick: () => openWaitingDialog(chore),
+        })}
       {BUTTONS.map(renderButton)}
       {isButton && (
         <IconButton
