@@ -1,18 +1,41 @@
 import { HourglassEmpty, Schedule } from '@mui/icons-material'
-import { Chip } from '@mui/joy'
+import { Box, Chip } from '@mui/joy'
 import moment from 'moment'
 import { useTranslation } from 'react-i18next'
 
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { isInProgress } from '../../utils/ChoreAgenda'
 import { notInCompletionWindow } from '../../utils/Chores'
+import { hasOutcome } from '../../utils/Outcome'
 import { hasReturned, isWaiting } from '../../utils/Waiting'
 import InProgressChip from './InProgressChip'
+import OutcomeChip from './OutcomeChip'
 import WaitingChip from './WaitingChip'
 
 // Status belongs in task summaries; permission explanations belong in details.
 // This is deliberately non-interactive, not a disabled action or a tooltip.
-export default function ChoreStatusChip({ chore }) {
+// fork alexdev: `outcome` puts the "Outcome ready" mark before the status.
+export default function ChoreStatusChip({ chore, outcome = false }) {
+  if (!outcome || chore.isActive === false || !hasOutcome(chore))
+    return <Status chore={chore} />
+  return (
+    <Box
+      component='span'
+      sx={{
+        alignItems: 'center',
+        display: 'inline-flex',
+        flexWrap: 'wrap',
+        gap: 0.5,
+        maxWidth: '100%',
+      }}
+    >
+      <OutcomeChip chore={chore} sx={{ alignSelf: 'center' }} />
+      <Status chore={chore} />
+    </Box>
+  )
+}
+
+function Status({ chore }) {
   const { t } = useTranslation('chores')
   const { timeFormat } = useLocalization()
   if (chore.isActive === false) return null

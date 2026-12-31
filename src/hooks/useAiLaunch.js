@@ -12,7 +12,9 @@ import {
   aiDestination,
   buildTaskPrompt,
   opensClaudeCode,
+  outcomeRequests,
   repositoryChoices,
+  withOutcomeRequest,
 } from '../utils/AiLaunch'
 import { plannedDay } from '../utils/ChoreAgenda'
 import { isAllDayDue } from '../utils/ChoreCardHelpers'
@@ -84,7 +86,9 @@ export const useAiLaunch = chore => {
   }
 
   const copyPrompt = async () => {
-    const copied = await copyText(prompt())
+    const copied = await copyText(
+      withOutcomeRequest(prompt(), outcomeRequests(chore, t)),
+    )
     showNotification?.({
       type: copied ? 'success' : 'error',
       message: copied
@@ -119,11 +123,17 @@ export const useAiLaunch = chore => {
   }
 
   const launch = (target, { repository } = {}) => {
-    const text = prompt()
-    const destination = aiDestination(target, text, chore, settings, {
-      desktop: isDesktop(),
-      repository,
-    })
+    const destinationOf = text =>
+      aiDestination(target, text, chore, settings, {
+        desktop: isDesktop(),
+        repository,
+      })
+    const text = withOutcomeRequest(
+      prompt(),
+      outcomeRequests(chore, t),
+      destinationOf,
+    )
+    const destination = destinationOf(text)
     const place = t(
       target === AI_TARGETS.chatgpt ? 'aiLaunch.chatgpt' : 'aiLaunch.claude',
     )

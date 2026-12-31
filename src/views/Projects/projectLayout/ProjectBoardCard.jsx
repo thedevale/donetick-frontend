@@ -61,7 +61,7 @@ const ProjectBoardCard = memo(function ProjectBoardCard({
   } = getChoreLinks(chore)
   // fork alexdev: structured actions first, then the text links.
   const { hidden: hiddenLinks, visible: compactItems } = getCompactItems(
-    actionsWithoutPrompt(chore),
+    actionsWithoutPrompt(chore, t),
     allLinks,
     2,
   )
@@ -162,7 +162,7 @@ const ProjectBoardCard = memo(function ProjectBoardCard({
             py: 0.5,
           }}
         >
-          <ChoreStatusChip chore={chore} />
+          <ChoreStatusChip chore={chore} outcome />
           {[1, 2].includes(quickActionStatus(chore)) && (
             <Typography level='body-xs' sx={{ color: 'warning.plainColor' }}>
               {t(

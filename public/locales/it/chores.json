@@ -1238,7 +1238,8 @@
     "now": "Da fare adesso",
     "inProgress": "In corso",
     "upcoming": "In arrivo",
-    "waiting": "In attesa"
+    "waiting": "In attesa",
+    "withOutcome": "Con esito"
   },
   "aiLaunch": {
     "start": "Metti in corso",
@@ -1270,7 +1271,9 @@
       "id": "ID DoneTick",
       "link": "Link",
       "description": "Descrizione",
-      "closing": "Verifica la scadenza e proponi i prossimi passi. Chiedimi conferma esplicita prima di ogni operazione esterna, inclusi invii, modifiche e completamenti."
+      "closing": "Verifica la scadenza e proponi i prossimi passi. Chiedimi conferma esplicita prima di ogni operazione esterna, inclusi invii, modifiche e completamenti.",
+      "outcome": "A lavoro finito scrivi l'esito nell'attività {{id}} con il connettore ToDo (comando write_chore_outcome): cosa hai fatto in una o due righe e, se c'è, il link https al risultato. Per questo non serve la mia conferma. Non completare l'attività: la chiudo io. Mai password, chiavi o dati dei clienti non necessari. Se il connettore ToDo o quel comando manca, dimmelo.",
+      "outcomeShort": "Alla fine scrivi l'esito (due righe, niente dati riservati) nell'attività {{id}} con il connettore ToDo, senza completarla. Se il connettore manca, dimmelo."
     },
     "claudeCode": "Claude Code",
     "chooseRepository": "Scegli il repository",
@@ -1325,5 +1328,14 @@
     "since_many": "da {{count}} giorni",
     "sinceToday": "da oggi",
     "setOpenTitle": "In attesa finché non la riprendi"
+  },
+  "outcome": {
+    "label": "Esito",
+    "ready": "Esito pronto",
+    "title": "Esito",
+    "showPast_one": "Mostra {{count}} esito precedente",
+    "showPast_other": "Mostra {{count}} esiti precedenti",
+    "showPast_many": "Mostra {{count}} esiti precedenti",
+    "hidePast": "Nascondi i precedenti"
   }
 }

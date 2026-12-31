@@ -5,6 +5,7 @@ import {
   FolderOpen,
   HowToReg,
   Label,
+  MarkChatRead,
   Person,
   PriorityHigh,
   SmartToyOutlined,
@@ -15,6 +16,7 @@ import { Avatar, Box, Button, Chip } from '@mui/joy'
 import { useTranslation } from 'react-i18next'
 
 import NumberInput from '../../../components/common/NumberInput'
+import { OUTCOME_READY } from '../../../utils/Outcome'
 import Priorities from '../../../utils/Priorities'
 import { NO_WORK_TYPE, WORK_TYPES } from '../../../utils/WorkTypes'
 import { WORK_TYPE_ICONS } from '../../components/WorkTypeChip'
@@ -63,6 +65,7 @@ export const defaultSelections = () => ({
   status: { operator: 'is', values: [] },
   priority: { operator: 'is', values: [] },
   workType: { operator: 'is', values: [] }, // fork alexdev
+  outcome: { operator: 'is', values: [] }, // fork alexdev
   label: { operator: 'is', values: [] },
   project: { operator: 'is', values: [] },
   dueDate: { operators: [], custom: { mode: 'relative', start: 0, end: 14 } },
@@ -112,6 +115,7 @@ export const selectionsToConditions = selections => {
   const conditions = []
   ;[
     'workType',
+    'outcome',
     'assignee',
     'createdBy',
     'status',
@@ -235,6 +239,12 @@ const FilterBuilderContent = ({
         value: status.value,
         label: t(`filterBuilder.status.${status.value}`),
       })),
+    },
+    {
+      type: 'outcome', // fork alexdev
+      icon: MarkChatRead,
+      label: t('outcome.label'),
+      options: [{ value: OUTCOME_READY, label: t('outcome.ready') }],
     },
     {
       type: 'priority',

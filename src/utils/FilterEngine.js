@@ -8,6 +8,7 @@ import {
   plannedDay,
 } from './ChoreAgenda.js'
 import { customDueDateBounds } from './CustomDueDate.js'
+import { hasOutcome } from './Outcome.js'
 import { hasReturned, isWaiting, WAITING_STATUS } from './Waiting.js'
 import { NO_WORK_TYPE, workTypeOf } from './WorkTypes.js'
 
@@ -55,6 +56,9 @@ export const evaluateCondition = (chore, condition, context = {}) => {
 
     case 'workType': // fork alexdev
       return evaluateWorkType(chore, operator, value)
+
+    case 'outcome': // fork alexdev
+      return hasOutcome(chore) === (operator !== 'isNot')
 
     case 'points':
       return evaluatePoints(chore, operator, value)
@@ -192,6 +196,7 @@ const evaluateDueDate = (chore, operator, value) => {
   if (operator === 'isInProgress') return isInProgress(chore)
   if (operator === 'isUpcoming') return isUpcoming(chore)
   if (operator === 'isWaiting') return isWaiting(chore)
+  if (operator === 'hasOutcome') return hasOutcome(chore)
 
   // Handle "no due date" case
   if (operator === 'hasNoDueDate') {

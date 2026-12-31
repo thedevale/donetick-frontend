@@ -1,8 +1,9 @@
 // fork alexdev: "To do now", "In progress" and "Coming up", with how many, and
-// "Waiting" while something waits.
+// "With outcome" and "Waiting" while there is something in them.
 import {
   Bolt,
   HourglassEmpty,
+  MarkChatRead,
   PlayCircleOutline,
   Upcoming,
 } from '@mui/icons-material'
@@ -17,6 +18,7 @@ const ICONS = {
   'todo-now': Bolt,
   upcoming: Upcoming,
   waiting: HourglassEmpty,
+  'with-outcome': MarkChatRead,
 }
 
 const TaskViewChips = ({ activeId, chores, onSelect }) => {

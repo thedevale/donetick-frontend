@@ -102,6 +102,7 @@ import DueDatePickerModal, {
 } from '../components/DueDatePickerModal'
 import InProgressChip from '../components/InProgressChip'
 import LoadingComponent from '../components/Loading.jsx'
+import OutcomePanel from '../components/OutcomePanel'
 import PendingBadge from '../components/PendingBadge'
 import RichTextEditor from '../components/RichTextEditor.jsx'
 import SubTasks from '../components/SubTask.jsx'
@@ -187,7 +188,7 @@ const ChoreView = () => {
   } = getChoreLinks(chore)
   // fork alexdev: every structured action as a button; text links that an
   // action already opens are not repeated.
-  const choreActions = sortActions(actionsWithoutPrompt(chore))
+  const choreActions = sortActions(actionsWithoutPrompt(chore, t))
   const actionHrefs = new Set(
     choreActions.map(action => actionLink(action)?.href).filter(Boolean),
   )
@@ -1467,6 +1468,9 @@ const ChoreView = () => {
             }}
           />
         )}
+
+        {/* fork alexdev: what was done, read before completing. */}
+        <OutcomePanel chore={chore} />
 
         {chore.isActive === false ? (
           // Archived chore - only show unarchive button

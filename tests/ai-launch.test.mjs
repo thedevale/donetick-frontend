@@ -280,3 +280,63 @@ test('a long text is copied and the message says so', async () => {
   note.action()
   assert.deepEqual(plain(calls.at(-1)), ['web', 'https://chatgpt.com/'])
 })
+
+test('every prompt asks for the outcome, within the limits of the address', () => {
+  const requests = plain(lib.outcomeRequests(chore, t))
+  assert.equal(requests.length, 2)
+  for (const request of requests) {
+    assert.match(request, /esito.*attività 42.*connettore ToDo/)
+    assert.match(request, /complet/i)
+    assert.match(request, /dimmelo\.$/)
+  }
+  assert.ok(requests[0].includes('write_chore_outcome'))
+  assert.match(requests[0], /Mai password/)
+  assert.deepEqual(plain(lib.outcomeRequests({}, t)), [])
+
+  // At the end, after the text the user wrote, which stays as it is.
+  const own = {
+    ...chore,
+    actions: [
+      { label: 'Prepara', order: 0, prompt: ' Testo mio ', type: 'chatgpt' },
+      { label: 'Altro', order: 1, prompt: 'Secondo', type: 'chatgpt' },
+      { label: 'Apri', order: 2, type: 'link', url: 'https://example.com' },
+    ],
+  }
+  const saved = plain(own)
+  assert.equal(
+    lib.withOutcomeRequest(lib.buildTaskPrompt(own, { t }), requests),
+    `Testo mio\n\n${requests[0]}`,
+  )
+  const [other, link] = plain(lib.actionsWithoutPrompt(own, t))
+  assert.equal(other.prompt, `Secondo\n\n${requests[0]}`)
+  assert.deepEqual(link, saved.actions[2])
+  assert.deepEqual(plain(own), saved, 'nothing saved changes')
+
+  const folder = { projects: [{ projectId: 2, code: true, folder: 'E:\\X' }] }
+  for (const [target, task, from] of [
+    ['chatgpt', chore, settings],
+    ['claude', chore, settings],
+    ['claude', chore, folder],
+    ['claude', { ...chore, projectId: 3 }, settings],
+  ]) {
+    const go = text => plain(lib.aiDestination(target, text, task, from))
+    const seen = new Set()
+    for (let length = 6000; length < 26000; length += 20) {
+      const text = 'a'.repeat(length)
+      const asked = lib.withOutcomeRequest(text, requests, go)
+      assert.ok(asked.startsWith(text))
+      const alone = go(text)
+      const opened = go(asked)
+      for (const key of ['href', 'webHref']) {
+        assert.equal(
+          opened[key]?.split(':')[0],
+          alone[key]?.split(':')[0],
+          `${target} ${key} at ${length}`,
+        )
+      }
+      seen.add(requests.findIndex(request => asked.endsWith(request)))
+      if (!alone.href) assert.ok(asked.endsWith(requests[0]), 'pasted in full')
+    }
+    assert.deepEqual([...seen].sort(), [-1, 0, 1], 'full, shorter, none')
+  }
+})

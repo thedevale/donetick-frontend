@@ -122,7 +122,7 @@ const ChoreCard = ({
     link: titleLink,
   } = titleParts
   // fork alexdev: the Claude and ChatGPT buttons use the saved prompt.
-  const launchActions = actionsWithoutPrompt(chore)
+  const launchActions = actionsWithoutPrompt(chore, t)
   const quickStatus = quickActionStatus(chore)
   const isNarrow = useResponsiveQuery('compact')
   // fork alexdev: structured actions come first; with none, the links of
@@ -279,7 +279,7 @@ const ChoreCard = ({
                     {titleAfterLink}
                   </Typography>
                   <TaskPlace chore={chore} sx={{ fontSize: 'sm' }} />
-                  <ChoreStatusChip chore={chore} />
+                  <ChoreStatusChip chore={chore} outcome />
                   <Box key={`${chore.id}-labels`}>
                     {chore.priority > 0 && (
                       <Chip

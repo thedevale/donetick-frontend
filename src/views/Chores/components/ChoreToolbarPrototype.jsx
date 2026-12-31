@@ -228,6 +228,7 @@ const ChoreToolbar = ({
       dueDate: t('filterBuilder.dueDate'),
       points: t('filterBuilder.points'),
       workType: t('workTypes.label'), // fork alexdev
+      outcome: t('outcome.label'), // fork alexdev
       plannedDate: t('filterBuilder.plannedDate'),
     }
 
@@ -284,6 +285,7 @@ const ChoreToolbar = ({
         return member?.displayName || member?.username || String(value)
       }
       if (condition.type === 'workType') return t(`workTypes.${value}`)
+      if (condition.type === 'outcome') return t('outcome.ready')
       if (condition.type === 'status') {
         return CHORE_STATUSES.some(s => s.value === value)
           ? t(`filterBuilder.status.${value}`)

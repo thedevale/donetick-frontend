@@ -46,12 +46,52 @@ export const handwrittenAction = chore =>
     action => action.type === ACTION_TYPES.chatgpt,
   ) || null
 
-/** Saved actions still worth a button: the new buttons cover the first prompt. */
-export const actionsWithoutPrompt = chore => {
+/**
+ * Saved actions still worth a button: the new buttons cover the first prompt.
+ * With `t`, the other prompts ask for the outcome too; what is saved stays.
+ */
+export const actionsWithoutPrompt = (chore, t) => {
   const used = handwrittenAction(chore)
-  return (Array.isArray(chore?.actions) ? chore.actions : []).filter(
-    action => action !== used,
-  )
+  return (Array.isArray(chore?.actions) ? chore.actions : [])
+    .filter(action => action !== used)
+    .map(action =>
+      t && action?.type === ACTION_TYPES.chatgpt && action.prompt?.trim()
+        ? {
+            ...action,
+            prompt: withOutcomeRequest(
+              action.prompt.trim(),
+              outcomeRequests(chore, t),
+              prompt => ({ href: buildChatGptUrl(prompt) }),
+            ),
+          }
+        : action,
+    )
+}
+
+/** Asks to write the outcome on the task (Outcome.js): in full, and shorter. */
+export const outcomeRequests = (chore, t) =>
+  chore?.id
+    ? ['outcome', 'outcomeShort'].map(key =>
+        t(`aiLaunch.prompt.${key}`, { id: chore.id }),
+      )
+    : []
+
+/**
+ * The prompt with that request at the end: the first version that still opens
+ * the same place with the text written in, or the prompt alone when none does.
+ * A prompt too long for any address is pasted by hand and takes the full one.
+ */
+export const withOutcomeRequest = (prompt, requests, destinationOf) => {
+  const scheme = href => href?.split(':', 1)[0]
+  const alone = destinationOf?.(prompt)
+  const request = requests.find(text => {
+    if (!alone) return true
+    const destination = destinationOf(`${prompt}\n\n${text}`)
+    return ['href', 'webHref'].every(
+      key => !alone[key] || scheme(alone[key]) === scheme(destination[key]),
+    )
+  })
+  return request ? `${prompt}\n\n${request}` : prompt
 }
 
 /** Hand-written prompt as it is, or one made from the task. */

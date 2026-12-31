@@ -131,7 +131,7 @@ const CompactChoreCard = ({
     link: titleLink,
   } = titleParts
   // fork alexdev: the Claude and ChatGPT buttons use the saved prompt.
-  const launchActions = actionsWithoutPrompt(chore)
+  const launchActions = actionsWithoutPrompt(chore, t)
   const quickStatus = quickActionStatus(chore)
   // fork alexdev: structured actions come first; with none, the links of
   // the description fill the row (the title link is already inline).
@@ -473,7 +473,7 @@ const CompactChoreCard = ({
           )}
         </Box>
 
-        <ChoreStatusChip chore={chore} />
+        <ChoreStatusChip chore={chore} outcome />
         {/* Line 2: Metadata */}
         <Box
           sx={{

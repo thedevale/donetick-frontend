@@ -84,7 +84,7 @@ const ProjectTaskRow = memo(function ProjectTaskRow({
   } = getChoreLinks(chore)
   // fork alexdev: structured actions first, then the text links.
   const { hidden: hiddenLinks, visible: compactItems } = getCompactItems(
-    actionsWithoutPrompt(chore),
+    actionsWithoutPrompt(chore, t),
     allLinks,
     2,
   )
@@ -212,7 +212,7 @@ const ProjectTaskRow = memo(function ProjectTaskRow({
           {nameLink?.label || ''}
           {after}
         </Typography>
-        <ChoreStatusChip chore={chore} />
+        <ChoreStatusChip chore={chore} outcome />
       </Box>
 
       {(chore._pending || pendingCommands?.length > 0) && (

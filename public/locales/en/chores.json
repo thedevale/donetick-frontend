@@ -1624,7 +1624,8 @@
     "now": "To do now",
     "inProgress": "In progress",
     "upcoming": "Coming up",
-    "waiting": "Waiting"
+    "waiting": "Waiting",
+    "withOutcome": "With outcome"
   },
   "aiLaunch": {
     "start": "Set in progress",
@@ -1656,7 +1657,9 @@
       "id": "DoneTick ID",
       "link": "Link",
       "description": "Description",
-      "closing": "Check the due date and suggest the next steps. Ask me for explicit confirmation before any external operation, including messages, changes and completions."
+      "closing": "Check the due date and suggest the next steps. Ask me for explicit confirmation before any external operation, including messages, changes and completions.",
+      "outcome": "When the work is done, write the outcome on task {{id}} with the ToDo connector (write_chore_outcome): what you did in one or two lines and, if there is one, the https link to the result. You do not need my confirmation for this. Do not complete the task: I close it myself. Never include passwords, keys or client data that is not needed. If the ToDo connector or that command is missing, tell me.",
+      "outcomeShort": "At the end write the outcome (two lines, nothing confidential) on task {{id}} with the ToDo connector, without completing it. If the connector is missing, tell me."
     },
     "claudeCode": "Claude Code",
     "chooseRepository": "Choose the repository",
@@ -1710,5 +1713,13 @@
     "since_other": "for {{count}} days",
     "sinceToday": "since today",
     "setOpenTitle": "Waiting until you take it back"
+  },
+  "outcome": {
+    "label": "Outcome",
+    "ready": "Outcome ready",
+    "title": "Outcome",
+    "showPast_one": "Show {{count}} earlier outcome",
+    "showPast_other": "Show {{count}} earlier outcomes",
+    "hidePast": "Hide the earlier ones"
   }
 }

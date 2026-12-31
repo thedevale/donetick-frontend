@@ -98,7 +98,7 @@ test('the filter engine and the start page know the views', () => {
       .map(chore => chore.id)
       .join(),
   )
-  assert.equal(found.join('|'), '1|2|3|4')
+  assert.equal(found.join('|'), '1|2|3||4')
 
   const saved = {}
   const config = loadSource(
