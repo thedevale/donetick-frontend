@@ -1,5 +1,6 @@
 // fork alexdev: "Waiting". A task that depends on somebody else is put aside
-// until a day, and comes back by itself: whether it still waits is worked out
+// until a day, when it comes back by itself, or with no day until somebody
+// takes it back: whether it still waits is worked out
 // from the dates each time. The server does the same sums in
 // internal/chore/model/waiting.go, and both run the same examples.
 
@@ -42,16 +43,40 @@ const dueReturn = ({ due: dueThen, since }, nextDueDate) => {
 /** Still put aside. */
 export const isWaiting = (chore, now = new Date()) => {
   const waiting = chore?.waiting
-  if (!waiting || dayText(now) >= waiting.until) return false
+  if (!waiting || (waiting.until && dayText(now) >= waiting.until)) return false
   const back = dueReturn(waiting, chore.nextDueDate)
   return back === null || now < back
 }
 
-/** The day it comes back: the one chosen, or an earlier one if it is due. */
+/**
+ * The day it comes back: the one chosen, or an earlier one if it is due; ''
+ * when only the user brings it back.
+ */
 export const returnDay = chore => {
   const back = dueReturn(chore.waiting, chore.nextDueDate)
   const day = back && dayText(back)
-  return day && day < chore.waiting.until ? day : chore.waiting.until
+  const { until } = chore.waiting
+  return day && (!until || day < until) ? day : until
+}
+
+/** Whole days since the wait began. */
+export const waitingDays = (chore, now = new Date()) =>
+  Math.max(
+    0,
+    Math.round(
+      (dayDate(dayText(now)) -
+        dayDate(dayText(new Date(chore.waiting.since)))) /
+        86400000,
+    ),
+  )
+
+/** Those with no day first, the longest wait on top; then who is back sooner. */
+export const waitingOrder = (a, b) => {
+  const [dayA, dayB] = [a, b].map(chore =>
+    chore.waiting.until ? returnDay(chore) : '',
+  )
+  if (dayA !== dayB) return dayA < dayB ? -1 : 1
+  return new Date(a.waiting.since) - new Date(b.waiting.since)
 }
 
 /** The day a task put aside now until `until` would come back. */
@@ -76,7 +101,7 @@ export const hasReturned = (chore, now = new Date()) => {
 export const dueBeforeReturn = (chore, until, now = new Date()) => {
   if (!chore?.nextDueDate) return false
   const due = new Date(chore.nextDueDate)
-  return due > now && dayText(due) < until
+  return due > now && (!until || dayText(due) < until)
 }
 
 /** Changes when a task goes back to be seen: a new day, or a due date passed. */

@@ -66,6 +66,7 @@ import { hasOwnView, opensDefaultView } from '../../utils/DefaultListView'
 import Priorities from '../../utils/Priorities'
 import { getSafeBottom } from '../../utils/SafeAreaUtils.js'
 import { isTaskView, TASK_VIEW_FILTER_DEFS } from '../../utils/TaskViews'
+import { isWaiting, waitingOrder } from '../../utils/Waiting'
 import TaskInput from '../components/AddTaskModal'
 import CalendarDual from '../components/CalendarDual'
 import CalendarMonthly from '../components/CalendarMonthly.jsx'
@@ -587,8 +588,11 @@ const MyChores = () => {
 
     return sections.map(section => ({
       ...section,
-      content: [...section.content].sort((a, b) =>
-        sortChores(a, b, choreSortBy, choreSortDirection),
+      // fork alexdev: what waits has an order of its own, whatever is chosen.
+      content: [...section.content].sort(
+        section.content.every(chore => isWaiting(chore))
+          ? waitingOrder
+          : (a, b) => sortChores(a, b, choreSortBy, choreSortDirection),
       ),
     }))
   }, [

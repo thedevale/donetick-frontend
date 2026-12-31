@@ -153,6 +153,39 @@ test('it comes back on the right day, with or without a due date', () => {
       true,
       '2027-01-10',
     ],
+    [
+      'no day, a year later',
+      evening,
+      '',
+      '',
+      '',
+      '2027-12-31 18:00:00',
+      true,
+      '',
+    ],
+    ...[
+      ['2027-01-04 23:59:59', true],
+      ['2027-01-05 00:00:00', false],
+    ].map(([now, active]) => [
+      `no day, due date, ${now}`,
+      evening,
+      '',
+      '2027-01-05 23:59:59',
+      '2027-01-05 23:59:59',
+      now,
+      active,
+      '2027-01-05',
+    ]),
+    [
+      'no day, already overdue',
+      evening,
+      '',
+      '2026-12-20 23:59:59',
+      '2026-12-20 23:59:59',
+      '2027-02-02 12:00:00',
+      true,
+      '',
+    ],
   ]) {
     const chore = put(
       until,
@@ -235,6 +268,31 @@ test('the dialog says when the due date comes first', () => {
     waiting.plannedReturn(due('2027-01-02 23:59:59'), '2027-01-04', now),
     '2027-01-02',
   )
+})
+
+test('with no day: how long it has waited, and the oldest on top', () => {
+  const now = at('2027-03-29 00:00:00')
+  const days = since => waiting.waitingDays(put('', {}, since), now)
+  assert.equal(days('2027-03-29 00:00:00'), 0)
+  assert.equal(days('2027-03-28 23:59:59'), 1)
+  assert.equal(days('2027-03-26 12:00:00'), 3, 'clocks changed in between')
+  const due = { nextDueDate: at('2027-01-02 09:00:00').toISOString() }
+  const list = [
+    ['sooner', put('2027-01-04')],
+    ['new', put('')],
+    ['due first', put('2027-01-09', due)],
+    ['old', put('', due, '2026-12-01 09:00:00')],
+  ].map(([name, chore]) => ({ ...chore, name }))
+  assert.equal(
+    list
+      .sort(waiting.waitingOrder)
+      .map(({ name }) => name)
+      .join(),
+    'old,new,due first,sooner',
+  )
+  const evening = at('2026-12-31 18:00:00')
+  assert.equal(waiting.dueBeforeReturn(due, '', evening), true)
+  assert.equal(waiting.plannedReturn({ nextDueDate: null }, '', evening), '')
 })
 
 test('an open page notices a new day and a due date that passes', () => {

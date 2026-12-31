@@ -70,19 +70,26 @@ export const useWaiting = chore => {
   const before = chore?.waiting
   const restore =
     before && isWaiting(chore)
-      ? () => write({ for: before.for || '', until: before.until })
+      ? () =>
+          write({
+            for: before.for || '',
+            since: before.since,
+            until: before.until,
+          })
       : null
 
   return {
     isPending: setWaiting.isPending || cancelWaiting.isPending,
-    putAside: ({ awaited, until }) =>
-      run(() => write({ for: awaited, until }), {
+    putAside: ({ awaited, until }) => {
+      const day = plannedReturn(chore, until)
+      return run(() => write({ for: awaited, until }), {
         message: chore.name,
-        title: t('waiting.setTitle', {
-          date: dayLabel(plannedReturn(chore, until)),
-        }),
+        title: day
+          ? t('waiting.setTitle', { date: dayLabel(day) })
+          : t('waiting.setOpenTitle'),
         undo: before ? restore : remove,
-      }),
+      })
+    },
     resumeNow: () =>
       run(() => write({ now: true }), {
         message: chore.name,

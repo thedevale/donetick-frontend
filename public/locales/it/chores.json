@@ -1315,6 +1315,15 @@
     "cancelledTitle": "Attesa annullata, è come prima",
     "dismissedTitle": "Segno tolto",
     "undone": "Annullato",
-    "failed": "Non sono riuscito a cambiare l'attesa"
+    "failed": "Non sono riuscito a cambiare l'attesa",
+    "noDate": "senza data",
+    "openHint": "La metto da parte finché non premi «Riprendi ora». La scadenza, se c'è, non cambia.",
+    "dueOpen": "Attenzione: scade {{date}}, quindi torna quel giorno.",
+    "open": "In attesa · senza data",
+    "since_one": "da {{count}} giorno",
+    "since_other": "da {{count}} giorni",
+    "since_many": "da {{count}} giorni",
+    "sinceToday": "da oggi",
+    "setOpenTitle": "In attesa finché non la riprendi"
   }
 }

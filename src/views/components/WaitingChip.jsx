@@ -6,7 +6,12 @@ import { useTranslation } from 'react-i18next'
 
 import { useChorePermissions } from '../../hooks/useChorePermissions'
 import { useDayLabel, useWaiting } from '../../hooks/useWaiting'
-import { isWaiting, openWaitingDialog, returnDay } from '../../utils/Waiting'
+import {
+  isWaiting,
+  openWaitingDialog,
+  returnDay,
+  waitingDays,
+} from '../../utils/Waiting'
 
 const BUTTON_SX = {
   '--Button-gap': '4px',
@@ -26,6 +31,8 @@ const WaitingChip = ({ chore, sx }) => {
 
   const active = isWaiting(chore)
   const awaited = chore.waiting.for
+  const day = active && returnDay(chore)
+  const days = active && waitingDays(chore)
   const on = action => event => {
     event.preventDefault()
     event.stopPropagation()
@@ -78,9 +85,16 @@ const WaitingChip = ({ chore, sx }) => {
           })}
       >
         {active
-          ? t('waiting.until', { date: dayLabel(returnDay(chore)) })
+          ? day
+            ? t('waiting.until', { date: dayLabel(day) })
+            : t('waiting.open')
           : t('waiting.returned')}
       </Chip>
+      {active && (
+        <Typography level='body-xs' noWrap>
+          {days ? t('waiting.since', { count: days }) : t('waiting.sinceToday')}
+        </Typography>
+      )}
       {awaited && (
         <Typography
           level='body-xs'

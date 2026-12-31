@@ -1701,6 +1701,14 @@
     "cancelledTitle": "Wait cancelled, all as before",
     "dismissedTitle": "Mark removed",
     "undone": "Undone",
-    "failed": "The wait could not be changed"
+    "failed": "The wait could not be changed",
+    "noDate": "no date",
+    "openHint": "Puts it aside until you press “Take it back now”. The due date, if any, does not change.",
+    "dueOpen": "Careful: it is due {{date}}, so it comes back that day.",
+    "open": "Waiting · no date",
+    "since_one": "for {{count}} day",
+    "since_other": "for {{count}} days",
+    "sinceToday": "since today",
+    "setOpenTitle": "Waiting until you take it back"
   }
 }

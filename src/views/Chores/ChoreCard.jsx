@@ -32,6 +32,7 @@ import { useLocalization } from '../../contexts/LocalizationContext'
 import { useThemeSkin } from '../../contexts/ThemeSkinContext'
 import { useChorePermissions } from '../../hooks/useChorePermissions'
 import { usePendingCommands } from '../../hooks/usePendingCommands'
+import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { actionsWithoutPrompt } from '../../utils/AiLaunch'
 import { getCompactItems } from '../../utils/ChoreActions'
 import {
@@ -123,6 +124,7 @@ const ChoreCard = ({
   // fork alexdev: the Claude and ChatGPT buttons use the saved prompt.
   const launchActions = actionsWithoutPrompt(chore)
   const quickStatus = quickActionStatus(chore)
+  const isNarrow = useResponsiveQuery('compact')
   // fork alexdev: structured actions come first; with none, the links of
   // the description fill the row (the title link is already inline).
   const { hidden: hiddenLinkCount, visible: compactItems } = getCompactItems(
@@ -324,17 +326,19 @@ const ChoreCard = ({
                       chore={chore}
                       sx={{ mr: 0.5, top: 2, verticalAlign: 'middle' }}
                     />
-                    <AiLaunchButtons
-                      chore={chore}
-                      iconSize={16}
-                      startLabel
-                      sx={{
-                        mr: 0.5,
-                        top: 2,
-                        verticalAlign: 'middle',
-                        zIndex: 1,
-                      }}
-                    />
+                    {!isNarrow && (
+                      <AiLaunchButtons
+                        chore={chore}
+                        iconSize={16}
+                        startLabel
+                        sx={{
+                          mr: 0.5,
+                          top: 2,
+                          verticalAlign: 'middle',
+                          zIndex: 1,
+                        }}
+                      />
+                    )}
                     {compactItems.map(item =>
                       item.action ? (
                         <ChoreActionButton
@@ -600,6 +604,17 @@ const ChoreCard = ({
                 </Box>
               )}
             </Grid>
+            {/* fork alexdev: on a phone the buttons take the whole width, in one row. */}
+            {isNarrow && (
+              <Grid xs={12}>
+                <AiLaunchButtons
+                  chore={chore}
+                  iconSize={16}
+                  startLabel
+                  sx={{ mt: 0.75, zIndex: 1 }}
+                />
+              </Grid>
+            )}
           </Grid>
         </Card>
       </Box>
