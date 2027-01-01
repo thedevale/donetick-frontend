@@ -24,7 +24,14 @@ import {
  * behaviour change made to the list — including the swipeable trailing
  * actions, which come from the same shared helper the task list uses.
  */
-const HomeChoreList = ({ chores, onAction, performers, userProfile }) => {
+const HomeChoreList = ({
+  chores,
+  dueTextOf,
+  noteOf,
+  onAction,
+  performers,
+  userProfile,
+}) => {
   const { impersonatedUser } = useImpersonateUser()
   const permissionsFor = chore =>
     getChorePermissions(
@@ -66,6 +73,8 @@ const HomeChoreList = ({ chores, onAction, performers, userProfile }) => {
           >
             <CompactChoreCard
               chore={chore}
+              dueText={dueTextOf?.(chore)}
+              note={noteOf?.(chore)}
               performers={performers}
               onAction={onAction}
               showDivider={index !== chores.length - 1}
@@ -79,6 +88,9 @@ const HomeChoreList = ({ chores, onAction, performers, userProfile }) => {
 
 HomeChoreList.propTypes = {
   chores: PropTypes.array.isRequired,
+  // fork alexdev: what the due chip says, and one line on why it is here.
+  dueTextOf: PropTypes.func,
+  noteOf: PropTypes.func,
   onAction: PropTypes.func.isRequired,
   performers: PropTypes.array,
   userProfile: PropTypes.object,

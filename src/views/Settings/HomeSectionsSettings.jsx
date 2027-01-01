@@ -1,10 +1,15 @@
 import {
+  Bolt,
+  Category,
   Checklist,
   ErrorOutline,
   FactCheck,
   FilterAlt,
   FolderOpen,
   Groups,
+  HourglassEmpty,
+  MarkChatRead,
+  PlayCircleOutline,
   Upcoming,
   WavingHand,
 } from '@mui/icons-material'
@@ -24,6 +29,11 @@ import SettingsReorderList from './SettingsReorderList'
 import SettingsSection from './SettingsSection'
 
 const ICONS = {
+  Bolt: <Bolt />,
+  Category: <Category />,
+  HourglassEmpty: <HourglassEmpty />,
+  MarkChatRead: <MarkChatRead />,
+  PlayCircleOutline: <PlayCircleOutline />,
   WavingHand: <WavingHand />,
   Checklist: <Checklist />,
   Groups: <Groups />,

@@ -1,4 +1,5 @@
 import { Box, Sheet, Typography } from '@mui/joy'
+import moment from 'moment'
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -8,21 +9,14 @@ import { getIconComponent } from '../../../utils/ProjectIcons'
 import { ProjectAccessIcon } from '../../Projects/ProjectVisibilityField'
 import { DEFAULT_PROJECT_ID } from '../useHomeSummary'
 
-// Two rows of two on mobile. A fifth project would push the section past the
-// height of the list above it, and the header already links to the full set.
-// Desktop has the width to spare, so it gets an extra column and row instead
-// of the cards themselves growing.
-const GRID_LIMIT_MOBILE = 4
-const GRID_LIMIT_DESKTOP = 6
+// fork alexdev: every project with open tasks. Past these, the header links to
+// the full set.
+const GRID_LIMIT = 12
 
 /**
- * Where the work is piling up. A project earns a mention of lateness because a
- * late project is a scheduling problem you can act on, unlike a late person.
- *
- * Laid out two per row with the icon beside the text rather than above it, and
- * with the whole state of the project said in one line rather than drawn: a
- * comparison bar on a four-item grid was decoration, and the sentence under
- * the name is both smaller and more exact.
+ * One card per project: how many tasks are open and in progress, and what is
+ * due first. Two per row on a phone, one under the other beside the tasks on
+ * a wide screen.
  */
 const ProjectStrip = ({ projects }) => {
   // The default project is unnamed everywhere it is synthesized, so its label
@@ -30,28 +24,29 @@ const ProjectStrip = ({ projects }) => {
   const { t } = useTranslation(['common', 'chores'])
   const navigate = useNavigate()
   const isDesktop = useResponsiveQuery('aboveMobile')
-  const gridLimit = isDesktop ? GRID_LIMIT_DESKTOP : GRID_LIMIT_MOBILE
 
-  /**
-   * One line, in order of what you would act on first: lateness, then work
-   * with no date on it at all, then the plain count. Only the leading problem
-   * is named — a project that is both late and unplanned is a late project.
-   */
-  const summarize = project => {
-    if (project.open === 0) return t('home.projects.clear')
-    if (project.late > 0) {
-      return t('home.projects.tasksOverdue', {
-        count: project.open,
-        overdue: project.late,
-      })
-    }
-    if (project.unplanned > 0) {
-      return t('home.projects.tasksUnplanned', {
-        count: project.open,
-        unplanned: project.unplanned,
-      })
-    }
-    return t('home.projects.tasks', { count: project.open })
+  const openText = project =>
+    [
+      t('home.projects.open', { count: project.open }),
+      project.inProgress > 0 &&
+        t('home.projects.inProgress', { count: project.inProgress }),
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  const dueText = project => {
+    if (project.late > 0)
+      return t('home.projects.late', { count: project.late })
+    if (!project.nextDue) return t('home.projects.noDue')
+    const due = moment(project.nextDue)
+    const today = moment().startOf('day')
+    if (due.isSame(today, 'day')) return t('home.projects.dueToday')
+    if (due.isSame(today.add(1, 'day'), 'day'))
+      return t('home.projects.dueTomorrow')
+    return t('home.projects.nextDue', {
+      date: due.format(
+        due.isSame(moment(), 'year') ? 'ddd D MMM' : 'D MMM YYYY',
+      ),
+    })
   }
 
   return (
@@ -64,7 +59,7 @@ const ProjectStrip = ({ projects }) => {
           : '1fr 1fr',
       }}
     >
-      {projects.slice(0, gridLimit).map(project => {
+      {projects.slice(0, GRID_LIMIT).map(project => {
         const Icon = getIconComponent(project.icon)
         return (
           <Sheet
@@ -130,16 +125,34 @@ const ProjectStrip = ({ projects }) => {
             </Typography>
             {/* noWrap, because a second line here would make this cell taller
                 than the one beside it and the whole grid row with it. */}
-            <Typography
-              level='body-xs'
-              noWrap
-              textColor={
-                project.open === 0 ? 'text.tertiary' : 'text.secondary'
-              }
-              sx={{ fontVariantNumeric: 'tabular-nums', width: '100%' }}
+            <Box
+              sx={{
+                columnGap: 1,
+                display: 'flex',
+                flexDirection: isDesktop ? 'row' : 'column',
+                justifyContent: 'space-between',
+                minWidth: 0,
+                width: '100%',
+              }}
             >
-              {summarize(project)}
-            </Typography>
+              <Typography
+                level='body-xs'
+                noWrap
+                textColor='text.secondary'
+                sx={{ fontVariantNumeric: 'tabular-nums' }}
+              >
+                {openText(project)}
+              </Typography>
+              <Typography
+                level='body-xs'
+                noWrap
+                textColor={
+                  project.late > 0 ? 'danger.plainColor' : 'text.secondary'
+                }
+              >
+                {dueText(project)}
+              </Typography>
+            </Box>
           </Sheet>
         )
       })}

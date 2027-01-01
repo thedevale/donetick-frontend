@@ -953,11 +953,35 @@
       },
       "projects": {
         "name": "Projects",
-        "description": "Where the work is piling up, by project"
+        "description": "Open tasks, next due date and what is in progress, by project"
       },
       "now": {
         "name": "To do now",
-        "description": "What to do now or, with nothing waiting, what comes next"
+        "description": "What is in progress, overdue, for today, priority 1 or back from waiting"
+      },
+      "views": {
+        "name": "Working views",
+        "description": "To do now, in progress, coming up, with how many. They stay on top."
+      },
+      "types": {
+        "name": "Kinds of work",
+        "description": "How many tasks to talk through, to program, to do by hand. They stay on top."
+      },
+      "outcome": {
+        "name": "With outcome",
+        "description": "What Claude or ChatGPT finished, to read and close"
+      },
+      "coming": {
+        "name": "Next days",
+        "description": "The tasks of the next seven days, a day at a time"
+      },
+      "start": {
+        "name": "You could start",
+        "description": "Up to five useful tasks that are not urgent"
+      },
+      "waiting": {
+        "name": "Waiting",
+        "description": "The tasks put aside, and when they come back"
       }
     },
     "detailedDescription": "Customize the layout and visibility of sections on the Home screen."

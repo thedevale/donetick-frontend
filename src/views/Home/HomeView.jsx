@@ -11,10 +11,11 @@ import EmptyState from '../../components/common/EmptyState'
 import PageActions from '../../components/PageActions'
 import { viewportMedia } from '../../constants/responsive'
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext'
+import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useChores } from '../../queries/ChoreQueries'
 import { useNotification } from '../../service/NotificationProvider'
-import { isInProgress, isToDoNow, isUpcoming } from '../../utils/ChoreAgenda'
 import { ChoreSorter } from '../../utils/Chores'
+import { homePlan, openDays, START_LIMIT } from '../../utils/HomePlan'
 import {
   getHomeSectionsConfig,
   getHomeTaskScope,
@@ -31,10 +32,11 @@ import CaptureBar from './components/CaptureBar'
 import CircleStrip from './components/CircleStrip'
 import FilterStrip from './components/FilterStrip'
 import HomeChoreList from './components/HomeChoreList'
+import HomeTaskList from './components/HomeTaskList'
 import ProjectStrip from './components/ProjectStrip'
 import TriageRow from './components/TriageRow'
 import WorkTypeStrip from './components/WorkTypeStrip'
-import useHomeSummary from './useHomeSummary'
+import useHomeSummary, { isMine } from './useHomeSummary'
 
 // Home has no multi-select, so the bulk half of useChoreActions is inert.
 const NO_SELECTION = () => []
@@ -46,7 +48,9 @@ const REVIEW_LIMIT = 3
 
 // fork alexdev: enough for a morning; the rest is one tap away.
 const NOW_LIMIT = 8
-const SIDE_SECTIONS = ['filters', 'projects', 'circle']
+const SHORT_LIMIT = 4
+const TOP_SECTIONS = ['views', 'types']
+const SIDE_SECTIONS = ['coming', 'projects', 'waiting', 'filters', 'circle']
 
 // Enough room under the last section that the fixed capture bar never covers
 // a tappable card.
@@ -89,6 +93,15 @@ SectionHeader.propTypes = {
   actionTo: PropTypes.string,
   title: PropTypes.string.isRequired,
 }
+
+// fork alexdev: what an empty list says when its absence would be a doubt.
+const QuietLine = ({ children }) => (
+  <Typography level='body-sm' textColor='text.secondary'>
+    {children}
+  </Typography>
+)
+
+QuietLine.propTypes = { children: PropTypes.node }
 
 /**
  * The app's front door. It answers one question — what needs me, and what
@@ -169,6 +182,11 @@ const HomeView = () => {
     .filter(section => section.enabled)
     .map(section => section.id)
 
+  const bodySections = sectionOrder.filter(
+    id => id !== 'greeting' && !TOP_SECTIONS.includes(id),
+  )
+  const isWide = useResponsiveQuery('mediumUp')
+
   const { activeModal, closeModal, modalChore, openModal } = useChoreModals()
 
   // Every task action on Home runs through the task list's own pipeline, so
@@ -230,9 +248,8 @@ const HomeView = () => {
   if (isLoading || choresLoading) return <LoadingComponent />
 
   const performers = membersData?.res || []
-  const currentMember = performers.find(
-    member => member.userId === (impersonatedUser?.userId || userProfile?.id),
-  )
+  const userId = impersonatedUser?.userId || userProfile?.id
+  const currentMember = performers.find(member => member.userId === userId)
   const canReviewTasks =
     currentMember?.role === 'admin' || currentMember?.role === 'manager'
   const showClearState =
@@ -250,63 +267,111 @@ const HomeView = () => {
       ? ''
       : t(`home.verdict.${verdict.id}.body`, { count: verdict.count })
 
-  // fork alexdev: what to do now; with nothing waiting, what comes next.
-  // What is in progress comes first, on its own, until it is done.
-  const inProgress = chores.filter(isInProgress)
-  const toDoNow = chores.filter(chore => isToDoNow(chore))
-  const nowView = toDoNow.length > 0 ? 'todo-now' : 'upcoming'
-  const nowChores =
-    toDoNow.length > 0 ? toDoNow : chores.filter(chore => isUpcoming(chore))
+  // fork alexdev: a task is in one list only (src/utils/HomePlan.js).
+  const plan = homePlan(
+    chores.filter(chore => taskScope !== 'mine' || isMine(chore, userId)),
+    id => sectionOrder.includes(id),
+  )
+  const listProps = {
+    onAction: handleChoreAction,
+    performers,
+    userProfile,
+  }
+  const startReason = chore => {
+    if (chore.priority === 1 || chore.priority === 2)
+      return t('home.start.priority', { priority: chore.priority })
+    const days = openDays(chore)
+    if (days === null) return null
+    return days === 0
+      ? t('home.start.newToday')
+      : t('home.start.open', { count: days })
+  }
 
   // Keyed by the same ids the customization settings page toggles and
   // reorders, so `sectionOrder` can render this screen in any arrangement.
   const homeSections = {
+    views: (
+      <TaskViewChips
+        chores={chores}
+        onSelect={id => navigate(`/chores?filterId=${id}`)}
+      />
+    ),
+    types: <WorkTypeStrip chores={chores} />,
     now: (
       <>
-        {inProgress.length > 0 && (
+        {plan.inProgress.length > 0 && (
           <>
-            <SectionHeader
-              title={t('chores:taskViews.inProgress')}
-              action={
-                inProgress.length > NOW_LIMIT
-                  ? `${t('home.nextUp.action')} (${inProgress.length})`
-                  : null
-              }
-              actionTo='/chores?filterId=in-progress'
-            />
-            <HomeChoreList
-              chores={inProgress.slice(0, NOW_LIMIT)}
-              performers={performers}
-              onAction={handleChoreAction}
-              userProfile={userProfile}
+            <SectionHeader title={t('chores:taskViews.inProgress')} />
+            <HomeTaskList
+              {...listProps}
+              chores={plan.inProgress}
+              limit={NOW_LIMIT}
             />
           </>
         )}
-        <SectionHeader
-          title={t(
-            nowView === 'todo-now'
-              ? 'chores:taskViews.now'
-              : 'home.nextUpFallback.title',
-          )}
-          action={
-            nowChores.length > NOW_LIMIT
-              ? `${t('home.nextUp.action')} (${nowChores.length})`
-              : null
-          }
-          actionTo={`/chores?filterId=${nowView}`}
-        />
-        {nowChores.length > 0 ? (
-          <HomeChoreList
-            chores={nowChores.slice(0, NOW_LIMIT)}
-            performers={performers}
-            onAction={handleChoreAction}
-            userProfile={userProfile}
+        <SectionHeader title={t('chores:taskViews.now')} />
+        {plan.toDoNow.length > 0 ? (
+          <HomeTaskList
+            {...listProps}
+            chores={plan.toDoNow}
+            limit={NOW_LIMIT}
           />
         ) : (
-          <Typography level='body-sm' textColor='text.secondary'>
-            {t('home.clear.body')}
-          </Typography>
+          <QuietLine>{t('home.nowEmpty')}</QuietLine>
         )}
+      </>
+    ),
+    outcome: plan.withOutcome.length > 0 && (
+      <>
+        <SectionHeader
+          title={t('chores:taskViews.withOutcome')}
+          action={t('home.nextUp.action')}
+          actionTo='/chores?filterId=with-outcome'
+        />
+        <HomeTaskList
+          {...listProps}
+          chores={plan.withOutcome}
+          limit={SHORT_LIMIT}
+        />
+      </>
+    ),
+    coming: (
+      <>
+        <SectionHeader
+          title={t('home.coming.title')}
+          action={plan.coming.length > 0 ? t('home.nextUp.action') : null}
+          actionTo='/chores?filterId=upcoming'
+        />
+        {plan.coming.length > 0 ? (
+          <HomeTaskList {...listProps} days={plan.coming} limit={NOW_LIMIT} />
+        ) : (
+          <QuietLine>{t('home.coming.empty')}</QuietLine>
+        )}
+      </>
+    ),
+    start: plan.start.length > 0 && (
+      <>
+        <SectionHeader title={t('home.start.title')} />
+        <HomeTaskList
+          {...listProps}
+          chores={plan.start}
+          limit={START_LIMIT}
+          noteOf={startReason}
+        />
+      </>
+    ),
+    waiting: plan.waiting.length > 0 && (
+      <>
+        <SectionHeader
+          title={t('chores:taskViews.waiting')}
+          action={t('home.nextUp.action')}
+          actionTo='/chores?filterId=waiting'
+        />
+        <HomeTaskList
+          {...listProps}
+          chores={plan.waiting}
+          limit={SHORT_LIMIT}
+        />
       </>
     ),
     glance: (
@@ -559,31 +624,29 @@ const HomeView = () => {
         </>
       ) : (
         <>
-          {/* fork alexdev: the working views. They count every task, like the
-              list they open, whatever scope Home is set to. */}
-          <TaskViewChips
-            chores={chores}
-            onSelect={id => navigate(`/chores?filterId=${id}`)}
-          />
-          <WorkTypeStrip chores={chores} />
-          {/* fork alexdev: on a wide screen the shortcuts sit beside the work. */}
+          {/* fork alexdev: the working views and the kinds of work. They count
+              every task, like the lists they open, whatever scope Home has. */}
+          {TOP_SECTIONS.filter(id => sectionOrder.includes(id)).map(id => (
+            <Box key={id}>{homeSections[id]}</Box>
+          ))}
+          {/* fork alexdev: on a wide screen the days and the projects sit beside
+              the work; on a phone everything follows one order. */}
           <Box
             sx={{
               display: 'grid',
               gap: { md: 3 },
               gridTemplateColumns: {
-                md: 'minmax(0, 2fr) minmax(260px, 1fr)',
+                md: 'minmax(0, 3fr) minmax(0, 2fr)',
                 xs: 'minmax(0, 1fr)',
               },
             }}
           >
-            {[false, true].map(isSide => (
-              <Box key={isSide ? 'side' : 'main'} sx={{ minWidth: 0 }}>
-                {sectionOrder
+            {(isWide ? [false, true] : [null]).map(isSide => (
+              <Box key={String(isSide)} sx={{ minWidth: 0 }}>
+                {bodySections
                   .filter(
                     id =>
-                      id !== 'greeting' &&
-                      SIDE_SECTIONS.includes(id) === isSide,
+                      isSide === null || SIDE_SECTIONS.includes(id) === isSide,
                   )
                   .map(id => (
                     <Box key={id}>{homeSections[id]}</Box>

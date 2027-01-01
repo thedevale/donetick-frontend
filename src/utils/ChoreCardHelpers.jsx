@@ -1,3 +1,4 @@
+import i18n from 'i18next'
 import moment from 'moment'
 
 import { DAYS, sortWeekdays } from './WeekdayUtils'
@@ -39,51 +40,35 @@ export const getDueDateChipText = (
   chore,
   timeFormat = 'h:mm A',
 ) => {
-  if (chore?.nextDueDate === null || nextDueDate === null) return 'No Due Date'
+  // fork alexdev: in the language of the app.
+  const say = key => i18n.t(`chores:due.${key}`)
+  if (chore?.nextDueDate === null || nextDueDate === null) return say('none')
 
   const dueDate = moment(nextDueDate)
-  const diff = moment(nextDueDate).diff(moment(), 'hours')
 
-  const calendarFormat = {
-    sameDay: `[Today] ${timeFormat}`,
-    nextDay: `[Tomorrow] ${timeFormat}`,
-    nextWeek: `dddd ${timeFormat}`,
-    lastDay: `[Yesterday] ${timeFormat}`,
-    lastWeek: `dddd ${timeFormat}`,
-    sameElse: `MMM D ${timeFormat}`,
-  }
-
-  // if time is 23:59:59, treat as end-of-day (date only, no specific time)
+  // A day, not a time: whole days from today, so Monday is three days from
+  // Friday whatever the hour.
   if (isAllDayDue(nextDueDate, chore)) {
-    if (diff < 0) {
-      // For overdue dates, show calendar format for recent dates (Today/Yesterday);
-      // beyond that, use a calendar-day count ("2 days") instead of a weekday name,
-      // since a weekday alone doesn't convey how overdue the chore is
-      const absDiff = Math.abs(diff)
-      if (absDiff <= 24) {
-        return moment(nextDueDate).calendar(null, calendarFormat).split(' ')[0]
-      }
-      if (absDiff <= 48) {
-        const daysAgo = moment()
-          .startOf('day')
-          .diff(dueDate.clone().startOf('day'), 'days')
-        return `${daysAgo} day${daysAgo === 1 ? '' : 's'}`
-      }
-      return dueDate.fromNow()
-    }
-    // if due in next 48 hours, show calendar format without time (e.g., "Tomorrow")
-    if (diff < 48 && diff > 0) {
-      return moment(nextDueDate).calendar(null, calendarFormat).split(' ')[0]
-    }
-    // if due date is after 48 hours, show it in format: Due in 3 days
-    return dueDate.fromNow()
+    const today = moment().startOf('day')
+    const dueDay = dueDate.clone().startOf('day')
+    const days = Math.round(dueDay.diff(today, 'days', true))
+    if (days === 0) return say('today')
+    if (days === 1) return say('tomorrow')
+    if (days === -1) return say('yesterday')
+    return dueDay.from(today)
   }
 
   // if due in next 48 hours, we should show it in this format: Tomorrow 11:00
+  const diff = dueDate.diff(moment(), 'hours')
   if (diff < 48 && diff > 0) {
-    return moment(nextDueDate).calendar(null, calendarFormat)
+    return dueDate.calendar(null, {
+      sameDay: `[${say('today')}] ${timeFormat}`,
+      nextDay: `[${say('tomorrow')}] ${timeFormat}`,
+      nextWeek: `dddd ${timeFormat}`,
+      sameElse: `MMM D ${timeFormat}`,
+    })
   }
-  return moment(nextDueDate).fromNow()
+  return dueDate.fromNow()
 }
 
 /**
@@ -107,89 +92,83 @@ export const getDueDateChipColor = (nextDueDate, chore) => {
   return 'neutral'
 }
 
+// fork alexdev: in the language of the app. Days and months are looked up by
+// number: moment only understands the names of its current language.
 export const getRecurrentChipText = chore => {
+  const say = (key, options) => i18n.t(`chores:recurrence.${key}`, options)
   // if chore.frequencyMetadata is type string then parse it otherwise assigned to the metadata:
   const metadata =
     typeof chore.frequencyMetadata === 'string'
       ? JSON.parse(chore.frequencyMetadata)
       : chore.frequencyMetadata
+  const dayName = day =>
+    moment()
+      .isoWeekday(DAYS.indexOf(String(day).toLowerCase()) + 1)
+      .format('ddd')
+  const monthIndex = month =>
+    allMonths.findIndex(
+      name => name.toLowerCase() === String(month).toLowerCase(),
+    )
+  const monthName = index => moment({ day: 1, month: index }).format('MMM')
 
-  const dayOfMonthSuffix = n => {
-    if (n >= 11 && n <= 13) {
-      return 'th'
+  switch (chore.frequencyType) {
+    case 'once':
+    case 'always':
+    case 'trigger':
+    case 'daily':
+    case 'adaptive':
+    case 'weekly':
+    case 'monthly':
+    case 'yearly':
+      return say(chore.frequencyType)
+    case 'days_of_the_week': {
+      const days = sortWeekdays(metadata?.days ?? [])
+      if (days.length === DAYS.length) return say('daily')
+      if (days.length > 4) {
+        return say('dailyExcept', {
+          days: DAYS.filter(day => !days.includes(day))
+            .map(dayName)
+            .join(', '),
+        })
+      }
+      return days.map(dayName).join(', ')
     }
-    switch (n % 10) {
-      case 1:
-        return 'st'
-      case 2:
-        return 'nd'
-      case 3:
-        return 'rd'
-      default:
-        return 'th'
+    case 'day_of_the_month': {
+      const months = (metadata?.months ?? allMonths)
+        .map(monthIndex)
+        .filter(index => index !== -1)
+        .sort((a, b) => a - b)
+      const options = {
+        day: chore.frequency,
+        ordinal: `${chore.frequency}${ordinalSuffix(chore.frequency)}`,
+      }
+      if (months.length === allMonths.length) return say('dayOfMonth', options)
+      if (months.length > 6) {
+        return say('dayOfMonthExcept', {
+          ...options,
+          months: allMonths
+            .map((_, index) => index)
+            .filter(index => !months.includes(index))
+            .map(monthName)
+            .join(', '),
+        })
+      }
+      return say('dayOfMonths', {
+        ...options,
+        months: months.map(monthName).join(', '),
+      })
     }
+    case 'interval':
+      return say(`every.${metadata?.unit ?? 'days'}`, {
+        count: chore.frequency,
+      })
+    default:
+      return chore.frequencyType
   }
-  if (chore.frequencyType === 'once') {
-    return 'Once'
-  } else if (chore.frequencyType === 'always') {
-    return 'Always'
-  } else if (chore.frequencyType === 'trigger') {
-    return 'Trigger'
-  } else if (chore.frequencyType === 'daily') {
-    return 'Daily'
-  } else if (chore.frequencyType === 'adaptive') {
-    return 'Adaptive'
-  } else if (chore.frequencyType === 'weekly') {
-    return 'Weekly'
-  } else if (chore.frequencyType === 'monthly') {
-    return 'Monthly'
-  } else if (chore.frequencyType === 'yearly') {
-    return 'Yearly'
-  } else if (chore.frequencyType === 'days_of_the_week') {
-    let days = sortWeekdays(metadata?.days ?? [])
-    if (days.length > 4) {
-      const allDays = DAYS.map(
-        day => day.charAt(0).toUpperCase() + day.slice(1),
-      )
-      const selectedDays = days.map(d => moment().day(d).format('dddd'))
-      const notSelectedDay = allDays.filter(day => !selectedDays.includes(day))
-      const notSelectedShortdays = notSelectedDay.map(d =>
-        moment().day(d).format('ddd'),
-      )
-      return `Daily except ${notSelectedShortdays.join(', ')}`
-    } else {
-      days = days.map(d => moment().day(d).format('ddd'))
-      return days.join(', ')
-    }
-  } else if (chore.frequencyType === 'day_of_the_month') {
-    let months = metadata?.months ? metadata.months : allMonths
-    if (months.length > 6) {
-      const selectedMonths = months.map(m => moment().month(m).format('MMMM'))
-      const notSelectedMonth = allMonths.filter(
-        month => !selectedMonths.includes(month),
-      )
-      const notSelectedShortMonths = notSelectedMonth.map(m =>
-        moment().month(m).format('MMM'),
-      )
-      let result = `Monthly ${chore.frequency}${dayOfMonthSuffix(
-        chore.frequency,
-      )}`
-      if (notSelectedShortMonths.length > 0)
-        result += `
-        except ${notSelectedShortMonths.join(', ')}`
-      return result
-    } else {
-      let freqData = metadata
-      const months = [...freqData.months]
-        .sort((a, b) => allMonths.indexOf(a) - allMonths.indexOf(b))
-        .map(m => moment().month(m).format('MMM'))
-      return `${chore.frequency}${dayOfMonthSuffix(
-        chore.frequency,
-      )} of ${months.join(', ')}`
-    }
-  } else if (chore.frequencyType === 'interval') {
-    return `Every ${chore.frequency} ${metadata?.unit ?? 'days'}`
-  } else {
-    return chore.frequencyType
-  }
+}
+
+// English only: the other languages use the plain number.
+const ordinalSuffix = n => {
+  if (n >= 11 && n <= 13) return 'th'
+  return ['th', 'st', 'nd', 'rd'][n % 10] || 'th'
 }

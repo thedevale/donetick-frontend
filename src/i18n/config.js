@@ -9,7 +9,11 @@ import 'moment/locale/it'
 import i18n from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import HttpBackend from 'i18next-http-backend'
+import moment from 'moment'
 import { initReactI18next } from 'react-i18next'
+
+// fork alexdev: dates speak the new language before anything is drawn again.
+i18n.on('languageChanged', language => moment.locale(language))
 
 i18n
   .use(HttpBackend)

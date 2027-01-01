@@ -691,16 +691,17 @@
     "projects": {
       "title": "Progetti",
       "action": "Tutti i progetti",
-      "tasks_one": "{{count}} attività",
-      "tasks_other": "{{count}} attività",
-      "tasksOverdue_one": "{{count}} attività, {{overdue}} scaduta",
-      "tasksOverdue_other": "{{count}} attività, {{overdue}} scadute",
-      "tasksUnplanned_one": "{{count}} attività, {{unplanned}} non pianificata",
-      "tasksUnplanned_other": "{{count}} attività, {{unplanned}} non pianificate",
-      "clear": "Tutto a posto",
-      "tasks_many": "{{count}} attività",
-      "tasksOverdue_many": "{{count}} attività, {{overdue}} scadute",
-      "tasksUnplanned_many": "{{count}} attività, {{unplanned}} non pianificate"
+      "open_one": "{{count}} aperta",
+      "open_other": "{{count}} aperte",
+      "open_many": "{{count}} aperte",
+      "inProgress": "{{count}} in corso",
+      "late_one": "{{count}} scaduta",
+      "late_other": "{{count}} scadute",
+      "late_many": "{{count}} scadute",
+      "nextDue": "Scade {{date}}",
+      "noDue": "Senza scadenze",
+      "dueToday": "Scade oggi",
+      "dueTomorrow": "Scade domani"
     },
     "filters": {
       "title": "Filtri",
@@ -715,6 +716,23 @@
       "add": "Aggiungi un'attività",
       "voice": "Acquisisci con la voce",
       "scan": "Scansiona e crea attività"
+    },
+    "more": "Mostra altre {{count}}",
+    "less": "Mostra meno",
+    "nowEmpty": "Niente di urgente adesso.",
+    "coming": {
+      "title": "Prossimi giorni",
+      "tomorrow": "Domani",
+      "due": "scade {{date}}",
+      "empty": "Niente in programma nei prossimi 7 giorni."
+    },
+    "start": {
+      "title": "Puoi iniziare",
+      "priority": "Priorità {{priority}}",
+      "newToday": "Aggiunta oggi",
+      "open_one": "Aperta da {{count}} giorno",
+      "open_other": "Aperta da {{count}} giorni",
+      "open_many": "Aperta da {{count}} giorni"
     }
   }
 }

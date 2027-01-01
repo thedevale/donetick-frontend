@@ -8,13 +8,67 @@ export const DEFAULT_HOME_SECTIONS_CONFIG = [
     order: 0,
   },
   {
-    // fork alexdev: what to do now, or what comes next when there is nothing.
+    // fork alexdev
+    id: 'views',
+    name: 'Working views',
+    description: 'To do now, in progress, coming up, with how many',
+    iconName: 'Bolt',
+    enabled: true,
+    order: 0.1,
+  },
+  {
+    // fork alexdev
+    id: 'types',
+    name: 'Kinds of work',
+    description: 'How many tasks to talk through, to program, to do by hand',
+    iconName: 'Category',
+    enabled: true,
+    order: 0.2,
+  },
+  {
+    // fork alexdev: what is in progress and what to do now.
     id: 'now',
     name: 'To do now',
-    description: 'What to do now, or what comes next when nothing is waiting',
+    description: 'What is in progress, overdue, for today or priority 1',
     iconName: 'Checklist',
     enabled: true,
     order: 0.5,
+  },
+  {
+    // fork alexdev
+    id: 'outcome',
+    name: 'With outcome',
+    description: 'What Claude or ChatGPT finished, to read and close',
+    iconName: 'MarkChatRead',
+    enabled: true,
+    order: 0.6,
+  },
+  {
+    // fork alexdev
+    id: 'coming',
+    name: 'Next days',
+    description: 'The tasks of the next seven days, a day at a time',
+    iconName: 'Upcoming',
+    enabled: true,
+    order: 0.7,
+  },
+  {
+    // fork alexdev
+    id: 'start',
+    name: 'You could start',
+    description: 'Up to five useful tasks that are not urgent',
+    iconName: 'PlayCircleOutline',
+    enabled: true,
+    order: 0.8,
+  },
+  {
+    // fork alexdev
+    id: 'waiting',
+    name: 'Waiting',
+    description: 'The tasks put aside, and when they come back',
+    iconName: 'HourglassEmpty',
+    enabled: true,
+    order: 0.9,
   },
   {
     id: 'glance',
@@ -67,10 +121,11 @@ export const DEFAULT_HOME_SECTIONS_CONFIG = [
   {
     id: 'projects',
     name: 'Projects',
-    description: 'Where the work is piling up, by project',
+    description:
+      'Open tasks, next due date and what is in progress, by project',
     iconName: 'FolderOpen',
     enabled: true,
-    order: 7,
+    order: 0.85, // fork alexdev: with the next days, before the rest
   },
 ]
 
@@ -116,10 +171,21 @@ export const getHomeSectionsConfig = () => {
   // Merge saved config with default config
   // This ensures new sections added to DEFAULT_HOME_SECTIONS_CONFIG show up for
   // existing users instead of silently disappearing.
-  const mergedConfig = DEFAULT_HOME_SECTIONS_CONFIG.map(defaultItem => {
-    const savedItem = savedConfig.find(item => item.id === defaultItem.id)
-    return savedItem || defaultItem
-  })
+  // fork alexdev: a section the saved arrangement does not know goes right
+  // after the one it follows by default, wherever that was moved.
+  let previous = -1
+  const mergedConfig = [...DEFAULT_HOME_SECTIONS_CONFIG]
+    .sort((a, b) => a.order - b.order)
+    .map(defaultItem => {
+      const savedItem = savedConfig.find(item => item.id === defaultItem.id)
+      const item =
+        savedItem ||
+        (savedConfig.length
+          ? { ...defaultItem, order: previous + 0.01 }
+          : defaultItem)
+      previous = item.order
+      return item
+    })
 
   // Keep any saved sections that are no longer in default, for backwards compat.
   const newSavedItems = savedConfig.filter(

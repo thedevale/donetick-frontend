@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import { useAiLaunchSettings } from '../../queries/AiLaunchQueries'
 import { useChoresHistory } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
-import { isForToday, isOverdue } from '../../utils/ChoreAgenda'
+import { isForToday, isInProgress, isOverdue } from '../../utils/ChoreAgenda'
 import {
   ChoreSorter,
   ChoreStatus,
@@ -12,6 +12,7 @@ import {
   priorityOrder,
 } from '../../utils/Chores'
 import { getFilterCount, getFilterOverdueCount } from '../../utils/FilterEngine'
+import { nextDue } from '../../utils/HomePlan'
 import { isWaiting } from '../../utils/Waiting'
 import { useFilters } from '../Filters/FilterQueries'
 import { useProjects } from '../Projects/ProjectQueries'
@@ -45,7 +46,7 @@ export const DEFAULT_PROJECT_ID = 'default'
  * “Everyone's tasks”, while this view shows only work explicitly assigned to
  * the current user (including multi-assignee tasks).
  */
-const isMine = (chore, userId) =>
+export const isMine = (chore, userId) =>
   chore.assignedTo === userId ||
   chore.assignees?.some(assignee => assignee.userId === userId)
 
@@ -287,18 +288,15 @@ const useHomeSummary = (
       // of the app synthesizes under the id 'default' rather than storing.
       const projectId = chore.projectId || DEFAULT_PROJECT_ID
       const entry = counts.get(projectId) ?? {
+        chores: [],
+        inProgress: 0,
         late: 0,
         open: 0,
-        unplanned: 0,
       }
+      entry.chores.push(chore)
       entry.open += 1
-      // No due date at all — the project is carrying work nobody has decided
-      // when to do, which is a different problem from being late.
-      if (!chore.nextDueDate) {
-        entry.unplanned += 1
-      } else if (isOverdue(chore)) {
-        entry.late += 1
-      }
+      if (isInProgress(chore)) entry.inProgress += 1
+      if (isOverdue(chore)) entry.late += 1
       counts.set(projectId, entry)
     })
 
@@ -312,18 +310,29 @@ const useHomeSummary = (
       ? projects
       : [...projects, { icon: 'FolderOpen', id: DEFAULT_PROJECT_ID }]
 
-    return withDefault
-      .map(project => ({
-        icon: project.icon,
-        id: project.id,
-        isPrivate: project.isPrivate,
-        late: counts.get(project.id)?.late ?? 0,
-        name: project.name,
-        open: counts.get(project.id)?.open ?? 0,
-        unplanned: counts.get(project.id)?.unplanned ?? 0,
-      }))
-      .sort((a, b) => b.open - a.open)
-      .slice(0, STRIP_LIMIT)
+    return (
+      withDefault
+        .map(project => ({
+          icon: project.icon,
+          id: project.id,
+          inProgress: counts.get(project.id)?.inProgress ?? 0,
+          isPrivate: project.isPrivate,
+          late: counts.get(project.id)?.late ?? 0,
+          name: project.name,
+          nextDue: nextDue(counts.get(project.id)?.chores ?? []),
+          open: counts.get(project.id)?.open ?? 0,
+        }))
+        // fork alexdev: only where there is something to do, the late ones first,
+        // then whoever is due sooner.
+        .filter(project => project.open > 0)
+        .sort(
+          (a, b) =>
+            Number(b.late > 0) - Number(a.late > 0) ||
+            (a.nextDue ? new Date(a.nextDue).getTime() : Number.MAX_VALUE) -
+              (b.nextDue ? new Date(b.nextDue).getTime() : Number.MAX_VALUE) ||
+            b.open - a.open,
+        )
+    )
   }, [projects, scopedChores])
 
   /**

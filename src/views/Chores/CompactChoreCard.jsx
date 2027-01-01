@@ -59,9 +59,13 @@ const ACTION_MENU_SX = {
 
 const CompactChoreCard = ({
   chore,
+  // fork alexdev: other words for the due chip; null hides it.
+  dueText,
   isDragging = false,
   isMultiSelectMode = false,
   isSelected = false,
+  // fork alexdev: a line under the title.
+  note,
   onAction,
   onChipClick,
   // When given, the row renders only a trigger and the list owns one shared
@@ -455,7 +459,7 @@ const CompactChoreCard = ({
             <PendingBadge commands={pendingCmds} size='xs' sx={{ mr: -0.5 }} />
           )}
           {/* Due Date - Inline with name */}
-          {chore.nextDueDate && (
+          {chore.nextDueDate && dueText !== null && (
             <Chip
               variant='soft'
               size='sm'
@@ -468,11 +472,17 @@ const CompactChoreCard = ({
                 ml: 1,
               }}
             >
-              {getDueDateChipText(chore.nextDueDate, chore, timeFormat, t)}
+              {dueText ??
+                getDueDateChipText(chore.nextDueDate, chore, timeFormat)}
             </Chip>
           )}
         </Box>
 
+        {note && (
+          <Typography level='body-xs' textColor='text.secondary'>
+            {note}
+          </Typography>
+        )}
         <ChoreStatusChip chore={chore} outcome />
         {/* Line 2: Metadata */}
         <Box

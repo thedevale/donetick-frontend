@@ -1848,7 +1848,10 @@ const MyChores = () => {
                               </Chip>
                             }
                           >
-                            {section.name}
+                            {/* fork alexdev: the fixed headings, translated. */}
+                            {t(`chores:sectionNames.${section.name}`, {
+                              defaultValue: section.name,
+                            })}
                           </Chip>
                         </Box>
                       )

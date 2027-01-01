@@ -126,6 +126,10 @@
       "google-tasks": {
         "title": "Google Tasks",
         "description": "Manda le tue attività in una lista \"Donetick\" su Google Tasks, visibile anche in Google Calendar."
+      },
+      "home-sections": {
+        "title": "Personalizzazione panoramica",
+        "description": "Mostra, nascondi e riordina le sezioni della Panoramica."
       }
     }
   },
@@ -548,14 +552,46 @@
       },
       "projects": {
         "name": "Progetti",
-        "description": "Dove si accumula il lavoro, suddiviso per progetto"
+        "description": "Attività aperte, prossima scadenza e quante in corso, per progetto"
       },
       "now": {
         "name": "Da fare adesso",
-        "description": "Cosa fare adesso o, se non c'è nulla, cosa arriva dopo"
+        "description": "Quelle in corso, scadute, di oggi, con priorità 1 e tornate dall'attesa"
+      },
+      "views": {
+        "name": "Viste di lavoro",
+        "description": "Da fare adesso, In corso, In arrivo e le altre, con quante sono. Restano in alto."
+      },
+      "types": {
+        "name": "Tipi di lavoro",
+        "description": "Quante sono da chattare, da programmare e a mano. Restano in alto."
+      },
+      "outcome": {
+        "name": "Con esito",
+        "description": "Il lavoro finito da Claude o ChatGPT, da leggere e chiudere"
+      },
+      "coming": {
+        "name": "Prossimi giorni",
+        "description": "Le attività dei prossimi 7 giorni, giorno per giorno"
+      },
+      "start": {
+        "name": "Puoi iniziare",
+        "description": "Fino a 5 attività utili ma non urgenti"
+      },
+      "waiting": {
+        "name": "In attesa",
+        "description": "Quelle messe da parte e quando tornano"
       }
     },
-    "detailedDescription": "Personalizza il layout e la visibilità delle sezioni nella schermata Home."
+    "detailedDescription": "Personalizza il layout e la visibilità delle sezioni nella schermata Home.",
+    "taskScope": {
+      "title": "Attività da mostrare",
+      "label": "Di chi sono",
+      "description": "Scegli di chi sono le attività negli elenchi della Panoramica. «La tua Cerchia» mostra sempre tutti.",
+      "myTasks": "Solo le mie",
+      "allCircleTasks": "Tutte quelle della Cerchia"
+    },
+    "sectionsTitle": "Sezioni"
   },
   "layout": {
     "title": "Layout e navigazione",
@@ -590,7 +626,10 @@
     },
     "sidepanel": {
       "title": "Pannello laterale"
-    }
+    },
+    "savedOnDevice": "Le modifiche si salvano da sole su questo dispositivo o browser.",
+    "reorderItem": "Sposta {{name}}",
+    "reorderHint": "Trascina le maniglie per riordinare. Da tastiera: scegli una maniglia, premi Spazio e usa le frecce."
   },
   "theme": {
     "title": "Preferenze tema",

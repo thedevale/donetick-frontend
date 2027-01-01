@@ -34,8 +34,13 @@ export const ChoreStatus = Object.freeze({
 const getDateGroupKey = dueDate =>
   moment(dueDate).startOf('day').format('YYYY-MM-DD')
 
-const getDateGroupName = dateKey =>
-  moment(dateKey, 'YYYY-MM-DD').format('dddd, MMM D')
+// fork alexdev: "Monday, Jan 4" or "lunedì 4 gennaio".
+const getDateGroupName = dateKey => {
+  const date = moment(dateKey, 'YYYY-MM-DD')
+  return date.format(
+    date.locale().startsWith('en') ? 'dddd, MMM D' : 'dddd D MMMM',
+  )
+}
 
 const getDateGroupColor = dateKey => {
   const today = moment().startOf('day')
@@ -65,7 +70,7 @@ const getPastDateGroupName = dateKey => {
   const groupDate = moment(dateKey, 'YYYY-MM-DD')
   if (groupDate.isSame(today)) return 'Today'
   if (groupDate.isSame(moment(today).subtract(1, 'day'))) return 'Yesterday'
-  return groupDate.format('dddd, MMM D')
+  return getDateGroupName(dateKey)
 }
 
 const getPastDateGroupColor = dateKey => {

@@ -722,13 +722,13 @@
     "projects": {
       "title": "Projects",
       "action": "All projects",
-      "tasks_one": "{{count}} task",
-      "tasks_other": "{{count}} tasks",
-      "tasksOverdue_one": "{{count}} task, {{overdue}} overdue",
-      "tasksOverdue_other": "{{count}} tasks, {{overdue}} overdue",
-      "tasksUnplanned_one": "{{count}} task, {{unplanned}} unplanned",
-      "tasksUnplanned_other": "{{count}} tasks, {{unplanned}} unplanned",
-      "clear": "All clear"
+      "open": "{{count}} open",
+      "inProgress": "{{count}} in progress",
+      "late": "{{count}} overdue",
+      "nextDue": "Due {{date}}",
+      "noDue": "No due dates",
+      "dueToday": "Due today",
+      "dueTomorrow": "Due tomorrow"
     },
     "filters": {
       "title": "Filters",
@@ -742,6 +742,22 @@
       "add": "Add a task",
       "voice": "Capture by voice",
       "scan": "Scan to task"
+    },
+    "more": "Show {{count}} more",
+    "less": "Show less",
+    "nowEmpty": "Nothing urgent right now.",
+    "coming": {
+      "title": "Next days",
+      "tomorrow": "Tomorrow",
+      "due": "due {{date}}",
+      "empty": "Nothing planned for the next 7 days."
+    },
+    "start": {
+      "title": "You could start",
+      "priority": "Priority {{priority}}",
+      "newToday": "Added today",
+      "open_one": "Open for {{count}} day",
+      "open_other": "Open for {{count}} days"
     }
   }
 }

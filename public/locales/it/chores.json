@@ -1337,5 +1337,61 @@
     "showPast_other": "Mostra {{count}} esiti precedenti",
     "showPast_many": "Mostra {{count}} esiti precedenti",
     "hidePast": "Nascondi i precedenti"
+  },
+  "due": {
+    "none": "Senza scadenza",
+    "today": "Oggi",
+    "tomorrow": "Domani",
+    "yesterday": "Ieri"
+  },
+  "recurrence": {
+    "once": "Una volta",
+    "always": "Sempre",
+    "trigger": "Automatica",
+    "daily": "Ogni giorno",
+    "adaptive": "Adattiva",
+    "weekly": "Ogni settimana",
+    "monthly": "Ogni mese",
+    "yearly": "Ogni anno",
+    "dailyExcept": "Ogni giorno tranne {{days}}",
+    "dayOfMonth": "Il {{day}} di ogni mese",
+    "dayOfMonthExcept": "Il {{day}} di ogni mese tranne {{months}}",
+    "dayOfMonths": "Il {{day}} di {{months}}",
+    "every": {
+      "hours_one": "Ogni ora",
+      "hours_other": "Ogni {{count}} ore",
+      "hours_many": "Ogni {{count}} ore",
+      "days_one": "Ogni giorno",
+      "days_other": "Ogni {{count}} giorni",
+      "days_many": "Ogni {{count}} giorni",
+      "weeks_one": "Ogni settimana",
+      "weeks_other": "Ogni {{count}} settimane",
+      "weeks_many": "Ogni {{count}} settimane",
+      "months_one": "Ogni mese",
+      "months_other": "Ogni {{count}} mesi",
+      "months_many": "Ogni {{count}} mesi",
+      "years_one": "Ogni anno",
+      "years_other": "Ogni {{count}} anni",
+      "years_many": "Ogni {{count}} anni"
+    }
+  },
+  "sectionNames": {
+    "Started": "In corso",
+    "Pending Approval": "In attesa di approvazione",
+    "Overdue": "Scadute",
+    "Today": "Oggi",
+    "Tomorrow": "Domani",
+    "Yesterday": "Ieri",
+    "Next 7 Days": "Prossimi 7 giorni",
+    "Later This Month": "Più avanti nel mese",
+    "Future": "Futuro",
+    "Anytime": "Senza scadenza",
+    "Waiting": "In attesa",
+    "Unknown": "Data sconosciuta",
+    "Priority 1": "Priorità 1",
+    "Priority 2": "Priorità 2",
+    "Priority 3": "Priorità 3",
+    "Priority 4": "Priorità 4",
+    "No Priority": "Senza priorità"
   }
 }

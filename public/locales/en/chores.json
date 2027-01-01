@@ -1721,5 +1721,56 @@
     "showPast_one": "Show {{count}} earlier outcome",
     "showPast_other": "Show {{count}} earlier outcomes",
     "hidePast": "Hide the earlier ones"
+  },
+  "due": {
+    "none": "No Due Date",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "yesterday": "Yesterday"
+  },
+  "recurrence": {
+    "once": "Once",
+    "always": "Always",
+    "trigger": "Trigger",
+    "daily": "Daily",
+    "adaptive": "Adaptive",
+    "weekly": "Weekly",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "dailyExcept": "Daily except {{days}}",
+    "dayOfMonth": "Monthly {{ordinal}}",
+    "dayOfMonthExcept": "Monthly {{ordinal}} except {{months}}",
+    "dayOfMonths": "{{ordinal}} of {{months}}",
+    "every": {
+      "hours_one": "Every hour",
+      "hours_other": "Every {{count}} hours",
+      "days_one": "Every day",
+      "days_other": "Every {{count}} days",
+      "weeks_one": "Every week",
+      "weeks_other": "Every {{count}} weeks",
+      "months_one": "Every month",
+      "months_other": "Every {{count}} months",
+      "years_one": "Every year",
+      "years_other": "Every {{count}} years"
+    }
+  },
+  "sectionNames": {
+    "Started": "Started",
+    "Pending Approval": "Pending Approval",
+    "Overdue": "Overdue",
+    "Today": "Today",
+    "Tomorrow": "Tomorrow",
+    "Yesterday": "Yesterday",
+    "Next 7 Days": "Next 7 Days",
+    "Later This Month": "Later This Month",
+    "Future": "Future",
+    "Anytime": "Anytime",
+    "Waiting": "Waiting",
+    "Unknown": "Unknown",
+    "Priority 1": "Priority 1",
+    "Priority 2": "Priority 2",
+    "Priority 3": "Priority 3",
+    "Priority 4": "Priority 4",
+    "No Priority": "No Priority"
   }
 }

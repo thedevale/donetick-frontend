@@ -175,6 +175,9 @@ export default ({ command, mode }) => {
           find: '@',
           replacement: '/src',
         },
+        // fork alexdev: the languages of moment register on this file. Without
+        // it the app gets a second copy, which only speaks English.
+        { find: /^moment$/, replacement: 'moment/moment.js' },
       ],
     },
   })
